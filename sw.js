@@ -1,4 +1,4 @@
-const CACHE_NAME = 'korjournal-pwa-v25';
+const CACHE_NAME = 'korjournal-pwa-v26';
 const ASSETS = [
   './',
   './index.html',
