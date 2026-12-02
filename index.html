@@ -98,36 +98,6 @@
       background-image: var(--accent-grad) !important;
     }
 
-    html.dark {
-      --bg-page: #182232;
-      --bg-card: #232f42;
-      --bg-nav: rgba(30, 41, 59, 0.94);
-      --bg-input: #161f2e;
-      --border-card: #334155;
-      --border-input: #4b5b76;
-    }
-
-    body {
-      font-family: var(--app-font);
-      background-color: var(--bg-page);
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .theme-card {
-      background-color: var(--bg-card) !important;
-      border-color: var(--border-card) !important;
-    }
-
-    .theme-nav {
-      background-color: var(--bg-nav) !important;
-      border-color: var(--border-card) !important;
-    }
-
-    .theme-input {
-      background-color: var(--bg-input) !important;
-      border-color: var(--border-input) !important;
-    }
-
     /* Dölj pilknappar i sifferfält för renare mobilvy */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -147,15 +117,23 @@
       scrollbar-width: none;
     }
 
-    /* Gör hela datumfältet tryckbart för att öppna kalendern på alla enheter */
-    input[type="date"] {
+    /* Håll kalenderikonen snyggt innanför högerkanten utan att blockera andra element */
+    input[type="date"],
+    input[type="month"] {
       position: relative;
+      -webkit-appearance: none;
+      appearance: none;
     }
-    input[type="date"]::-webkit-calendar-picker-indicator {
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="month"]::-webkit-calendar-picker-indicator {
       position: absolute;
-      inset: 0;
-      width: 100%;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 2.75rem;
       height: 100%;
+      margin: 0;
+      padding: 0;
       opacity: 0;
       cursor: pointer;
     }
@@ -164,7 +142,7 @@
 <body class="text-slate-900 dark:text-slate-100 min-h-[100dvh] flex flex-col transition-colors duration-200 pb-16">
 
   <!-- Bottenmeny (Fliknavigering & Inställningar) -->
-  <nav aria-label="Huvudmeny" class="theme-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1e293b]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#334155] shadow-lg">
+  <nav aria-label="Huvudmeny" class="theme-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#1e293b]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#334155] shadow-lg">
     <div class="max-w-2xl mx-auto px-3 py-1.5 flex items-center gap-2">
       <div class="theme-input flex-1 grid grid-cols-2 gap-1 bg-slate-100 dark:bg-[#182232] p-1 rounded-xl border border-slate-200 dark:border-[#334155]">
         <button type="button" id="tab-register" onclick="switchTab('register')"
@@ -304,7 +282,7 @@
         Klar
       </button>
 
-      <p class="text-center text-[10px] text-slate-400 dark:text-slate-500">Körjournal <span class="app-version-label">v1.12</span></p>
+      <p class="text-center text-[10px] text-slate-400 dark:text-slate-500">Körjournal <span class="app-version-label">v1.13</span></p>
     </div>
   </div>
 
@@ -454,8 +432,9 @@
           <!-- Datumfält -->
           <div id="edit-date-wrapper">
             <label for="edit-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Datum</label>
-            <div class="relative">
+            <div class="relative overflow-hidden rounded-xl">
               <input type="date" id="edit-date"
+                onclick="try { if (this.showPicker) this.showPicker(); } catch (e) {}"
                 class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-2.5 pr-10 rounded-xl text-sm font-semibold focus:outline-none focus:border-accent transition-colors cursor-pointer">
               <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
