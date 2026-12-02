@@ -1602,8 +1602,10 @@
       }
 
       renderFavQuickPickerList();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       document.getElementById('fav-picker-modal').classList.remove('hidden');
-      setTimeout(() => { if (searchEl) searchEl.focus(); }, 50);
     }
 
     function closeFavQuickPicker() {
