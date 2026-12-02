@@ -395,7 +395,7 @@
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2 min-w-0">
             <h2 id="form-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Registrera resa</h2>
-            <span class="app-version-label text-[10px] font-medium text-slate-400 dark:text-slate-500 shrink-0">v1.12</span>
+            <span class="app-version-label text-[10px] font-medium text-slate-400 dark:text-slate-500 shrink-0">v1.13</span>
             <span id="header-reg-nr" class="hidden text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-accent-soft text-accent border border-accent/20 tracking-wider uppercase shrink-0"></span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -734,7 +734,7 @@
   </main>
 
   <script>
-    const APP_VERSION = 'v1.12';
+    const APP_VERSION = 'v1.13';
     const STORAGE_KEY = 'korjournal_trips_v1';
     const FAVORITES_KEY = 'korjournal_favorites_v1';
     const PURPOSE_FAVORITES_KEY = 'korjournal_purpose_favorites_v1';
@@ -808,11 +808,36 @@
     }
 
     // ==================== LAGRING ====================
+    function getTripDistance(t) {
+      if (!t) return 0;
+      const raw = t.distance ?? t.dist ?? t.km;
+      const parsed = Number(raw);
+      if (raw !== undefined && raw !== null && raw !== '' && !isNaN(parsed)) {
+        return Math.max(0, Math.round(parsed));
+      }
+      const start = Number(String(t.odoStart ?? '').replace(/\s+/g, ''));
+      const end = Number(String(t.odoEnd ?? '').replace(/\s+/g, ''));
+      if (!isNaN(start) && !isNaN(end) && end >= start) {
+        return Math.round(end - start);
+      }
+      return 0;
+    }
+
     function loadData() {
       try {
         const rawTrips = localStorage.getItem(STORAGE_KEY);
         trips = rawTrips ? JSON.parse(rawTrips) : [];
-        if (!Array.isArray(trips)) trips = [];
+        if (!Array.isArray(trips)) {
+          trips = [];
+        } else {
+          let needsMigration = false;
+          trips = trips.map(t => {
+            const dist = getTripDistance(t);
+            if (t.distance !== dist) needsMigration = true;
+            return { ...t, distance: dist };
+          });
+          if (needsMigration) saveTrips();
+        }
       } catch (e) {
         trips = [];
       }
@@ -1490,7 +1515,7 @@
       const route = trip.type === 'Privat'
         ? 'Privatresa'
         : `${trip.startAddr || 'Start'} → ${trip.endAddr || 'Slut'}`;
-      desc.textContent = `Vill du ta bort ${route} (${trip.date}, ${trip.distance} km)?`;
+      desc.textContent = `Vill du ta bort ${route} (${trip.date}, ${getTripDistance(trip)} km)?`;
       document.getElementById('delete-modal').classList.remove('hidden');
     }
 
@@ -1715,7 +1740,7 @@
       let priv = 0;
 
       trips.forEach(t => {
-        const d = Number(t.distance) || 0;
+        const d = getTripDistance(t);
         total += d;
         if (t.type === 'Privat') priv += d;
         else work += d;
@@ -1764,7 +1789,7 @@
         if (!t.date || !t.date.startsWith(selectedYear)) return;
         const m = parseInt(t.date.slice(5, 7), 10) - 1;
         if (m >= 0 && m < 12) {
-          const d = Number(t.distance) || 0;
+          const d = getTripDistance(t);
           if (t.type === 'Privat') monthly[m].priv += d;
           else monthly[m].work += d;
           monthly[m].total += d;
@@ -1860,6 +1885,7 @@
 
       listEl.innerHTML = sorted.map(trip => {
         const isPrivate = trip.type === 'Privat';
+        const dist = getTripDistance(trip);
         const routeText = isPrivate
           ? 'Privatresa'
           : `${escapeHtml(trip.startAddr || 'Start')} ${trip.viaAddr ? `→ ${escapeHtml(trip.viaAddr)} ` : ''}→ ${escapeHtml(trip.endAddr || 'Slut')}`;
@@ -1884,7 +1910,7 @@
             </div>
 
             <div class="flex flex-col items-end gap-2 shrink-0">
-              <span class="text-sm font-extrabold ${isPrivate ? 'text-amber-500' : 'text-accent'}">${trip.distance} km</span>
+              <span class="text-sm font-extrabold ${isPrivate ? 'text-amber-500' : 'text-accent'}">${dist} km</span>
               <div class="flex items-center gap-1">
                 <button type="button" onclick="editTrip('${trip.id}')" title="Redigera resa"
                   class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#293548] hover:border-accent border border-transparent text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer">
@@ -1945,7 +1971,7 @@
         'Sluttid': t.endTime || '',
         'Mätare Start (km)': Number(t.odoStart) || 0,
         'Mätare Slut (km)': Number(t.odoEnd) || 0,
-        'Sträcka (km)': Number(t.distance) || 0,
+        'Sträcka (km)': getTripDistance(t),
         'Startadress': t.startAddr || '',
         'Via': t.viaAddr || '',
         'Slutadress': t.endAddr || '',
