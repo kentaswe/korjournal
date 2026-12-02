@@ -47,18 +47,85 @@
       --accent: #f97316;
       --accent-hover: #ea580c;
       --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-grad: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
       --app-font: 'Plus Jakarta Sans', sans-serif;
       --bg-page: #f1f5f9;
+      --bg-page-grad: radial-gradient(circle at 15% 0%, #e2e8f0 0%, #f1f5f9 55%, #e2e8f0 100%);
+      --bg-card: #ffffff;
+      --bg-card-grad: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
+      --bg-nav: rgba(255, 255, 255, 0.88);
+      --bg-input: #f8fafc;
+      --border-card: #e2e8f0;
+      --border-input: #cbd5e1;
     }
 
     html.dark {
       --bg-page: #182232;
+      --bg-page-grad: radial-gradient(circle at 15% 0%, #24334a 0%, #182232 55%, #111824 100%);
+      --bg-card: #232f42;
+      --bg-card-grad: linear-gradient(160deg, #28364c 0%, #1d2738 100%);
+      --bg-nav: rgba(26, 36, 52, 0.88);
+      --bg-input: #161f2e;
+      --border-card: #334155;
+      --border-input: #4b5b76;
+    }
+
+    body {
+      font-family: var(--app-font);
+      background-color: var(--bg-page);
+      background-image: var(--bg-page-grad);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card) !important;
+      background-image: var(--bg-card-grad) !important;
+      border-color: var(--border-card) !important;
+    }
+
+    .theme-nav {
+      background-color: var(--bg-nav) !important;
+      border-color: var(--border-card) !important;
+    }
+
+    .theme-input {
+      background-color: var(--bg-input) !important;
+      border-color: var(--border-input) !important;
+    }
+
+    .bg-accent-grad {
+      background-image: var(--accent-grad) !important;
+    }
+
+    html.dark {
+      --bg-page: #182232;
+      --bg-card: #232f42;
+      --bg-nav: rgba(30, 41, 59, 0.94);
+      --bg-input: #161f2e;
+      --border-card: #334155;
+      --border-input: #4b5b76;
     }
 
     body {
       font-family: var(--app-font);
       background-color: var(--bg-page);
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card) !important;
+      border-color: var(--border-card) !important;
+    }
+
+    .theme-nav {
+      background-color: var(--bg-nav) !important;
+      border-color: var(--border-card) !important;
+    }
+
+    .theme-input {
+      background-color: var(--bg-input) !important;
+      border-color: var(--border-input) !important;
     }
 
     /* Dölj pilknappar i sifferfält för renare mobilvy */
@@ -75,16 +142,16 @@
 <body class="text-slate-900 dark:text-slate-100 min-h-[100dvh] flex flex-col transition-colors duration-200 pb-16">
 
   <!-- Bottenmeny (Fliknavigering & Inställningar) -->
-  <nav aria-label="Huvudmeny" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1e293b]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#334155] shadow-lg">
+  <nav aria-label="Huvudmeny" class="theme-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1e293b]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#334155] shadow-lg">
     <div class="max-w-2xl mx-auto px-3 py-1.5 flex items-center gap-2">
-      <div class="flex-1 grid grid-cols-2 gap-1 bg-slate-100 dark:bg-[#182232] p-1 rounded-xl border border-slate-200 dark:border-[#334155]">
+      <div class="theme-input flex-1 grid grid-cols-2 gap-1 bg-slate-100 dark:bg-[#182232] p-1 rounded-xl border border-slate-200 dark:border-[#334155]">
         <button type="button" id="tab-register" onclick="switchTab('register')"
-          class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-accent text-white shadow-sm">
+          class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate transition-all cursor-pointer bg-accent bg-accent-grad text-white shadow-sm">
           Registrera
         </button>
         <button type="button" id="tab-export" onclick="switchTab('export')"
-          class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-          Öikt &amp; Export
+          class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          Översikt &amp; Export
         </button>
       </div>
 
@@ -102,7 +169,7 @@
   <!-- Inställningsmodal -->
   <div id="settings-modal" onclick="if(event.target === this) toggleSettingsModal(false)"
     class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#232f42] border border-slate-200 dark:border-[#334155] rounded-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-5">
+    <div class="theme-card bg-white dark:bg-[#232f42] border border-slate-200 dark:border-[#334155] rounded-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-5">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold text-slate-900 dark:text-white">Inställningar</h2>
         <button type="button" onclick="toggleSettingsModal(false)" aria-label="Stäng"
@@ -170,26 +237,26 @@
 
       <!-- Bakgrundsfärg -->
       <div class="pt-1 border-t border-slate-100 dark:border-[#334155]">
-        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2">Bakgrund</p>
+        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2">Bakgrundstema</p>
         <div class="grid grid-cols-4 gap-2">
           <button type="button" onclick="setBgTone('slate')" aria-label="Skiffer"
-            class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="slate">
-            <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-[#182232] border border-slate-400/50"></span>
+            class="theme-input flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="slate">
+            <span class="w-5 h-5 rounded-full bg-slate-300 dark:bg-[#232f42] border border-slate-400/70"></span>
             <span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">Skiffer</span>
           </button>
           <button type="button" onclick="setBgTone('midnight')" aria-label="Midnatt"
-            class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="midnight">
-            <span class="w-5 h-5 rounded-full bg-zinc-200 dark:bg-[#0f172a] border border-slate-400/50"></span>
+            class="theme-input flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="midnight">
+            <span class="w-5 h-5 rounded-full bg-slate-400 dark:bg-[#070a10] border border-slate-500/70"></span>
             <span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">Midnatt</span>
           </button>
           <button type="button" onclick="setBgTone('warm')" aria-label="Varm"
-            class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="warm">
-            <span class="w-5 h-5 rounded-full bg-stone-200 dark:bg-[#1f1d1b] border border-stone-400/50"></span>
+            class="theme-input flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="warm">
+            <span class="w-5 h-5 rounded-full bg-amber-200 dark:bg-[#362922] border border-amber-500/60"></span>
             <span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">Varm</span>
           </button>
           <button type="button" onclick="setBgTone('forest')" aria-label="Skog"
-            class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="forest">
-            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-[#13221f] border border-emerald-500/50"></span>
+            class="theme-input flex flex-col items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-[#1b2536] border border-slate-200 dark:border-[#3e4c63] cursor-pointer bg-dot" data-bg="forest">
+            <span class="w-5 h-5 rounded-full bg-emerald-200 dark:bg-[#16382f] border border-emerald-500/60"></span>
             <span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">Skog</span>
           </button>
         </div>
@@ -211,18 +278,18 @@
       </div>
 
       <button type="button" onclick="toggleSettingsModal(false)"
-        class="w-full bg-accent hover:bg-accent-hover text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-sm transition-colors cursor-pointer">
+        class="w-full bg-accent bg-accent-grad hover:opacity-95 text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-md transition-all cursor-pointer">
         Klar
       </button>
 
-      <p class="text-center text-[10px] text-slate-400 dark:text-slate-500">Körjournal <span class="app-version-label">v1.0</span></p>
+      <p class="text-center text-[10px] text-slate-400 dark:text-slate-500">Körjournal <span class="app-version-label">v1.11</span></p>
     </div>
   </div>
 
   <!-- Favoriter-modal (Lägg till, redigera & ta bort favoriter) -->
   <div id="favorites-modal" onclick="if(event.target === this) toggleFavoritesModal(false)"
     class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#232f42] border border-slate-200 dark:border-[#334155] rounded-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-5">
+    <div class="theme-card bg-white dark:bg-[#232f42] border border-slate-200 dark:border-[#334155] rounded-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 24 24">
@@ -241,6 +308,7 @@
         <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Favorit-orter</p>
         <div class="flex gap-1.5">
           <input type="text" id="new-fav-place-input" placeholder="Ny ort eller adress..."
+            oninput="toUppercaseInput(this)"
             onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addFavoritePlaceFromModal(); }"
             class="flex-1 bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-white px-2.5 py-2 rounded-lg text-xs font-medium focus:outline-none focus:border-accent transition-colors">
           <button type="button" onclick="addFavoritePlaceFromModal()"
@@ -276,7 +344,7 @@
   <!-- Bekräftelsemodal vid borttagning av resa -->
   <div id="delete-modal" onclick="if(event.target === this) closeDeleteModal()"
     class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#232f42] border border-slate-200 dark:border-[#334155] rounded-2xl w-full max-w-sm p-5 shadow-xl space-y-4">
+    <div class="theme-card bg-white dark:bg-[#232f42] border border-slate-200 dark:border-[#334155] rounded-2xl w-full max-w-sm p-5 shadow-xl space-y-4">
       <div class="space-y-1.5">
         <h2 class="text-base font-bold text-slate-900 dark:text-white">Ta bort resa?</h2>
         <p id="delete-modal-desc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -303,11 +371,11 @@
     <div id="view-register" class="flex-1 flex flex-col gap-2">
 
       <!-- Formulärkort -->
-      <section id="form-section" class="flex-1 flex flex-col bg-white dark:bg-[#232f42] rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-[#334155] shadow-sm">
+      <section id="form-section" class="theme-card flex-1 flex flex-col bg-white dark:bg-[#232f42] rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-[#334155] shadow-sm">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2 min-w-0">
             <h2 id="form-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Registrera resa</h2>
-            <span class="app-version-label text-[10px] font-medium text-slate-400 dark:text-slate-500 shrink-0">v1.0</span>
+            <span class="app-version-label text-[10px] font-medium text-slate-400 dark:text-slate-500 shrink-0">v1.11</span>
             <span id="header-reg-nr" class="hidden text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-accent-soft text-accent border border-accent/20 tracking-wider uppercase shrink-0"></span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -331,7 +399,7 @@
             <input type="hidden" id="type" value="Tjänst">
             <div class="grid grid-cols-2 gap-2.5" role="group" aria-label="Typ av resa">
               <button type="button" id="btn-type-work" onclick="setTripType('Tjänst')" aria-pressed="true"
-                class="py-3 px-3 rounded-xl text-sm font-bold border-2 border-accent bg-accent text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                class="py-3 px-3 rounded-xl text-sm font-bold border-2 border-accent bg-accent bg-accent-grad text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5">
                 Tjänsteresa
               </button>
               <button type="button" id="btn-type-private" onclick="setTripType('Privat')" aria-pressed="false"
@@ -349,7 +417,7 @@
           </div>
 
           <!-- Automatisk tidtagning för aktiv resa -->
-          <div id="active-trip-banner" class="bg-slate-100/90 dark:bg-[#161f2e] border border-slate-300 dark:border-[#4b5b76] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div id="active-trip-banner" class="theme-input bg-slate-100/90 dark:bg-[#161f2e] border border-slate-300 dark:border-[#4b5b76] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <span id="trip-timer-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
               <div class="min-w-0">
@@ -379,13 +447,14 @@
           </div>
 
           <!-- Fokuserad sektion för mätarställning -->
-          <div class="relative bg-slate-100/90 dark:bg-[#161f2e] border border-slate-300 dark:border-[#4b5b76] border-t-3 border-t-accent rounded-xl p-3.5 space-y-3 shadow-xs">
-            <div class="flex items-center justify-between gap-2">
+          <div class="theme-input relative bg-slate-100/90 dark:bg-[#161f2e] border border-slate-300 dark:border-[#4b5b76] border-t-3 border-t-accent rounded-xl p-3.5 space-y-3 shadow-sm overflow-hidden">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/35 via-transparent to-black/5 dark:from-white/[0.04] dark:via-transparent dark:to-black/25"></div>
+            <div class="relative flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 bg-accent"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
                 <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">Mätarställning (km)</span>
               </div>
-              <span id="live-distance" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-accent text-white shadow-xs">
+              <span id="live-distance" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-accent bg-accent-grad text-white shadow-xs">
                 Sträcka: 0 km
               </span>
             </div>
@@ -394,15 +463,16 @@
               <div>
                 <label for="odo-start" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Start (km)</label>
                 <input type="number" id="odo-start" inputmode="numeric" placeholder="45000"
-                  oninput="updateLiveDistance()"
-                  class="w-full bg-white dark:bg-[#232f42] border-2 border-slate-400 dark:border-[#5b6e8c] focus:border-accent text-slate-900 dark:text-white px-2.5 py-3 rounded-xl text-xl sm:text-2xl font-extrabold tracking-tight text-center shadow-xs focus:outline-none focus:ring-2 focus:ring-accent/30 transition-all">
+                  oninput="handleOdoStartInput()"
+                  class="theme-card w-full bg-white dark:bg-[#232f42] border-2 border-slate-400 dark:border-[#5b6e8c] focus:border-accent text-slate-900 dark:text-white px-2.5 py-3 rounded-xl text-xl sm:text-2xl font-extrabold tracking-tight text-center shadow-xs focus:outline-none focus:ring-2 focus:ring-accent/30 transition-all">
               </div>
 
               <div>
                 <label for="odo-end" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Slut (km)</label>
                 <input type="number" id="odo-end" inputmode="numeric" placeholder="45050"
+                  onfocus="handleOdoEndFocus()"
                   oninput="updateLiveDistance()"
-                  class="w-full bg-white dark:bg-[#232f42] border-2 border-slate-400 dark:border-[#5b6e8c] focus:border-accent text-slate-900 dark:text-white px-2.5 py-3 rounded-xl text-xl sm:text-2xl font-extrabold tracking-tight text-center shadow-xs focus:outline-none focus:ring-2 focus:ring-accent/30 transition-all">
+                  class="theme-card w-full bg-white dark:bg-[#232f42] border-2 border-slate-400 dark:border-[#5b6e8c] focus:border-accent text-slate-900 dark:text-white px-2.5 py-3 rounded-xl text-xl sm:text-2xl font-extrabold tracking-tight text-center shadow-xs focus:outline-none focus:ring-2 focus:ring-accent/30 transition-all">
               </div>
             </div>
           </div>
@@ -422,7 +492,8 @@
                 </button>
               </div>
               <input type="text" id="start-addr" placeholder="Från"
-                class="w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
+                oninput="toUppercaseInput(this)"
+                class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
               <div id="fav-dropdown-start" class="mt-1.5"></div>
             </div>
 
@@ -439,11 +510,12 @@
                 </button>
               </div>
               <input type="text" id="end-addr" placeholder="Till"
-                class="w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
+                oninput="toUppercaseInput(this)"
+                class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
               <div id="fav-dropdown-end" class="mt-1.5"></div>
             </div>
 
-            <!-- Via-adress (samma stil och synlighet som övriga adressfält) -->
+            <!-- Via-adress -->
             <div id="via-field-container" class="col-span-2">
               <div class="flex justify-between items-center mb-1">
                 <label for="via-addr" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Via-adress / Ort (valfritt)</label>
@@ -457,7 +529,8 @@
                 </button>
               </div>
               <input type="text" id="via-addr" placeholder="Via (mellanstopp)"
-                class="w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
+                oninput="toUppercaseInput(this)"
+                class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
               <div id="fav-dropdown-via" class="mt-1.5"></div>
             </div>
           </div>
@@ -476,13 +549,13 @@
               </button>
             </div>
             <input type="text" id="purpose" placeholder="T.ex. Kundmöte, leverans..."
-              class="w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
+              class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
             <div id="fav-dropdown-purpose" class="mt-1.5"></div>
           </div>
 
           <!-- Spara-knapp (Starta resa -> Avsluta & spara resa) -->
           <button type="submit" id="submit-btn"
-            class="mt-auto w-full bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-sm transition-colors cursor-pointer">
+            class="mt-auto w-full bg-accent bg-accent-grad hover:opacity-95 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-md transition-all cursor-pointer">
             Starta resa
           </button>
         </form>
@@ -497,22 +570,22 @@
 
       <!-- Summeringskort -->
       <section class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white dark:bg-[#232f42] p-3.5 rounded-2xl border border-slate-200 dark:border-[#334155]">
+        <div class="theme-card bg-white dark:bg-[#232f42] p-3.5 rounded-2xl border border-slate-200 dark:border-[#334155]">
           <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Totalt</p>
           <p id="stat-total" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">0 km</p>
         </div>
-        <div class="bg-white dark:bg-[#232f42] p-3.5 rounded-2xl border border-slate-200 dark:border-[#334155]">
+        <div class="theme-card bg-white dark:bg-[#232f42] p-3.5 rounded-2xl border border-slate-200 dark:border-[#334155]">
           <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Tjänst</p>
           <p id="stat-work" class="text-base sm:text-lg font-bold text-accent mt-0.5">0 km</p>
         </div>
-        <div class="bg-white dark:bg-[#232f42] p-3.5 rounded-2xl border border-slate-200 dark:border-[#334155]">
+        <div class="theme-card bg-white dark:bg-[#232f42] p-3.5 rounded-2xl border border-slate-200 dark:border-[#334155]">
           <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Privat</p>
           <p id="stat-private" class="text-base sm:text-lg font-bold text-amber-500 mt-0.5">0 km</p>
         </div>
       </section>
 
       <!-- Årsdiagram & Månadsöversikt -->
-      <section class="bg-white dark:bg-[#232f42] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
+      <section class="theme-card bg-white dark:bg-[#232f42] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Månadsöversikt</h2>
@@ -544,7 +617,7 @@
       </section>
 
       <!-- Exportsektion -->
-      <section class="bg-white dark:bg-[#232f42] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
+      <section class="theme-card bg-white dark:bg-[#232f42] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
         <div>
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Exportera &amp; Importera Excel (.xlsx)</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ladda ner komplett reselista eller läs in resor från en tidigare Excel-fil.</p>
@@ -572,7 +645,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button type="button" onclick="exportExcel()"
-            class="w-full bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+            class="w-full bg-accent bg-accent-grad hover:opacity-95 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
             </svg>
@@ -607,7 +680,7 @@
 
   <script>
     // Ändra versionsnumret här vid nya uppdateringar:
-    const APP_VERSION = 'v1.2';
+    const APP_VERSION = 'v1.11';
 
     // Nycklar för localStorage
     const STORAGE_KEY = 'korjournal_trips_v1';
@@ -674,16 +747,110 @@
 
     // Tema, accentfärg, bakgrund, typsnitt och reg-nr
     const BG_TONES = {
-      slate: { light: '#f1f5f9', dark: '#182232' },
-      midnight: { light: '#e4e4e7', dark: '#0f172a' },
-      warm: { light: '#f5f5f4', dark: '#1f1d1b' },
-      forest: { light: '#ecfdf5', dark: '#13221f' }
+      slate: {
+        light: {
+          page: '#f1f5f9',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #dbeafe 0%, #f1f5f9 48%, #e2e8f0 100%)',
+          card: '#ffffff',
+          cardGrad: 'linear-gradient(160deg, #ffffff 0%, #f8fafc 100%)',
+          nav: 'rgba(255, 255, 255, 0.88)',
+          input: '#f8fafc',
+          borderCard: '#e2e8f0',
+          borderInput: '#cbd5e1'
+        },
+        dark: {
+          page: '#182232',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #273852 0%, #182232 52%, #101722 100%)',
+          card: '#232f42',
+          cardGrad: 'linear-gradient(160deg, #29384f 0%, #1d2738 100%)',
+          nav: 'rgba(26, 36, 52, 0.88)',
+          input: '#161f2e',
+          borderCard: '#334155',
+          borderInput: '#4b5b76'
+        }
+      },
+      midnight: {
+        light: {
+          page: '#e2e8f0',
+          pageGrad: 'radial-gradient(circle at 20% 0%, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%)',
+          card: '#f8fafc',
+          cardGrad: 'linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%)',
+          nav: 'rgba(248, 250, 252, 0.88)',
+          input: '#edf2f7',
+          borderCard: '#cbd5e1',
+          borderInput: '#94a3b8'
+        },
+        dark: {
+          page: '#070a10',
+          pageGrad: 'radial-gradient(circle at 20% 0%, #131c31 0%, #070a10 55%, #04060a 100%)',
+          card: '#101522',
+          cardGrad: 'linear-gradient(160deg, #161e30 0%, #0d121d 100%)',
+          nav: 'rgba(13, 18, 30, 0.88)',
+          input: '#080b12',
+          borderCard: '#222b40',
+          borderInput: '#33415c'
+        }
+      },
+      warm: {
+        light: {
+          page: '#f4ede4',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #fde68a 0%, #f4ede4 42%, #e8dccd 100%)',
+          card: '#fffdf9',
+          cardGrad: 'linear-gradient(160deg, #fffdf9 0%, #f9f3eb 100%)',
+          nav: 'rgba(255, 253, 249, 0.88)',
+          input: '#f7f1e8',
+          borderCard: '#e5dacb',
+          borderInput: '#d1c2ae'
+        },
+        dark: {
+          page: '#1b1512',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #33261f 0%, #1b1512 52%, #120e0c 100%)',
+          card: '#29211c',
+          cardGrad: 'linear-gradient(160deg, #322822 0%, #221b17 100%)',
+          nav: 'rgba(36, 29, 25, 0.88)',
+          input: '#17120f',
+          borderCard: '#40342c',
+          borderInput: '#59483e'
+        }
+      },
+      forest: {
+        light: {
+          page: '#e4f2ec',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #a7f3d0 0%, #e4f2ec 45%, #d1e8de 100%)',
+          card: '#f8fcfa',
+          cardGrad: 'linear-gradient(160deg, #ffffff 0%, #eff8f4 100%)',
+          nav: 'rgba(248, 252, 250, 0.88)',
+          input: '#ecf7f2',
+          borderCard: '#cbe3d8',
+          borderInput: '#a9cfc0'
+        },
+        dark: {
+          page: '#0c1b17',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #16362d 0%, #0c1b17 52%, #07110e 100%)',
+          card: '#142923',
+          cardGrad: 'linear-gradient(160deg, #19342c 0%, #10211c 100%)',
+          nav: 'rgba(17, 36, 31, 0.88)',
+          input: '#0a1613',
+          borderCard: '#24453b',
+          borderInput: '#356154'
+        }
+      }
     };
 
     function applyBgTone(tone) {
       const config = BG_TONES[tone] || BG_TONES.slate;
       const isDark = document.documentElement.classList.contains('dark');
-      document.documentElement.style.setProperty('--bg-page', isDark ? config.dark : config.light);
+      const palette = isDark ? config.dark : config.light;
+      const root = document.documentElement.style;
+      root.setProperty('--bg-page', palette.page);
+      root.setProperty('--bg-page-grad', palette.pageGrad);
+      root.setProperty('--bg-card', palette.card);
+      root.setProperty('--bg-card-grad', palette.cardGrad);
+      root.setProperty('--bg-nav', palette.nav);
+      root.setProperty('--bg-input', palette.input);
+      root.setProperty('--border-card', palette.borderCard);
+      root.setProperty('--border-input', palette.borderInput);
+
       document.querySelectorAll('.bg-dot').forEach(btn => {
         if (btn.dataset.bg === tone) {
           btn.classList.add('border-accent', 'ring-1', 'ring-accent');
@@ -705,9 +872,16 @@
     }
 
     function setAccentColor(accent, hover, soft) {
+      const gradMap = {
+        '#f97316': 'linear-gradient(135deg, #fb923c 0%, #ea580c 100%)',
+        '#3b82f6': 'linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)',
+        '#10b981': 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
+        '#8b5cf6': 'linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)'
+      };
       document.documentElement.style.setProperty('--accent', accent);
       document.documentElement.style.setProperty('--accent-hover', hover);
       document.documentElement.style.setProperty('--accent-soft', soft);
+      document.documentElement.style.setProperty('--accent-grad', gradMap[accent] || `linear-gradient(135deg, ${accent} 0%, ${hover} 100%)`);
       localStorage.setItem(ACCENT_KEY, JSON.stringify({ accent, hover, soft }));
 
       document.querySelectorAll('.color-dot').forEach(btn => {
@@ -739,43 +913,55 @@
       }
     }
 
-    function initThemeAndColors() {
-      document.querySelectorAll('.app-version-label').forEach(el => {
-        el.textContent = APP_VERSION;
+    function toUppercaseInput(el) {
+      if (!el) return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+
+      // Ord med upp till 3 bokstäver blir VERSALER; längre ord får stor begynnelsebokstav + gemener
+      const formatted = el.value.replace(/[A-Za-zÅÄÖåäö]+/g, (word) => {
+        if (word.length <= 3) {
+          return word.toUpperCase();
+        }
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
       });
 
-      const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
-      if (savedTheme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
-
-      try {
-        const savedAccent = JSON.parse(localStorage.getItem(ACCENT_KEY));
-        if (savedAccent && savedAccent.accent) {
-          setAccentColor(savedAccent.accent, savedAccent.hover, savedAccent.soft);
-        } else {
-          setAccentColor('#f97316', '#ea580c', 'rgba(249,115,22,0.15)');
+      if (el.value !== formatted) {
+        el.value = formatted;
+        if (typeof start === 'number' && typeof end === 'number') {
+          el.setSelectionRange(start, end);
         }
-      } catch (e) {
-        setAccentColor('#f97316', '#ea580c', 'rgba(249,115,22,0.15)');
       }
-
-      applyBgTone(localStorage.getItem(BG_TONE_KEY) || 'slate');
-
-      const savedFont = localStorage.getItem(FONT_KEY) || "'Plus Jakarta Sans', sans-serif";
-      setAppFont(savedFont);
-      const fontSelect = document.getElementById('font-select');
-      if (fontSelect) fontSelect.value = savedFont;
-
-      const savedRegNr = localStorage.getItem(REG_NR_KEY) || '';
-      const regInput = document.getElementById('reg-nr-input');
-      if (regInput) regInput.value = savedRegNr;
-      saveRegNr(savedRegNr);
     }
 
-    // Modaler & Fliknavigering
+    // Fliknavigering och modaler
+    function switchTab(tab) {
+      currentTab = tab;
+      const regView = document.getElementById('view-register');
+      const expView = document.getElementById('view-export');
+      const regBtn = document.getElementById('tab-register');
+      const expBtn = document.getElementById('tab-export');
+
+      const activeBtnClass = 'py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate transition-all cursor-pointer bg-accent bg-accent-grad text-white shadow-sm';
+      const inactiveBtnClass = 'py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap truncate transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+      if (tab === 'export') {
+        regView?.classList.add('hidden');
+        expView?.classList.remove('hidden');
+        if (regBtn) regBtn.className = inactiveBtnClass;
+        if (expBtn) expBtn.className = activeBtnClass;
+        updateStats();
+        populateChartYears();
+        renderMonthlyOverview();
+        renderTrips();
+      } else {
+        expView?.classList.add('hidden');
+        regView?.classList.remove('hidden');
+        if (regBtn) regBtn.className = activeBtnClass;
+        if (expBtn) expBtn.className = inactiveBtnClass;
+      }
+    }
+
     function toggleSettingsModal(show) {
       const modal = document.getElementById('settings-modal');
       if (!modal) return;
@@ -794,70 +980,79 @@
       }
     }
 
-    function switchTab(tab) {
-      currentTab = tab;
-      const regView = document.getElementById('view-register');
-      const expView = document.getElementById('view-export');
-      const regTab = document.getElementById('tab-register');
-      const expTab = document.getElementById('tab-export');
-
-      if (tab === 'register') {
-        regView.classList.remove('hidden');
-        expView.classList.add('hidden');
-        regTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-accent text-white shadow-sm';
-        expTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
-      } else {
-        regView.classList.add('hidden');
-        expView.classList.remove('hidden');
-        expTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-accent text-white shadow-sm';
-        regTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
-
-        const exportMonthInput = document.getElementById('export-month');
-        if (exportMonthInput && !exportMonthInput.value) {
-          const now = new Date();
-          exportMonthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        }
-        populateChartYears();
-        renderMonthlyOverview();
-        renderTrips();
-      }
-    }
-
-    // Hantera favoriter i modal
     function renderManageFavorites() {
       const placesContainer = document.getElementById('manage-fav-places');
       const purposesContainer = document.getElementById('manage-fav-purposes');
 
       if (placesContainer) {
-        if (favorites.length === 0) {
-          placesContainer.innerHTML = `<p class="text-[11px] text-slate-400 italic py-1">Inga favorit-orter sparade ännu.</p>`;
-        } else {
-          placesContainer.innerHTML = favorites.map((item, idx) => `
-            <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-[#161f2e] border border-slate-200 dark:border-[#3e4c63] rounded-lg px-2.5 py-1.5 text-xs">
-              <span class="truncate font-medium text-slate-800 dark:text-slate-200">${escapeHtml(item)}</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="editFavoritePlace(${idx})" class="text-[11px] font-semibold text-accent hover:underline cursor-pointer">Ändra</button>
-                <button type="button" onclick="deleteFavoritePlace(${idx})" aria-label="Ta bort" class="text-slate-400 hover:text-red-500 px-1 cursor-pointer">✕</button>
+        placesContainer.innerHTML = favorites.length === 0
+          ? '<p class="text-[11px] text-slate-400">Inga favorit-orter sparade.</p>'
+          : favorites.map((fav, idx) => `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-[#161f2e] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#334155]">
+              <span class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHtml(fav)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="editFavoritePlace(${idx})" class="text-[11px] font-semibold text-accent hover:underline px-1.5 py-0.5 cursor-pointer">Ändra</button>
+                <button type="button" onclick="deleteFavoritePlace(${idx})" class="text-[11px] font-semibold text-red-500 hover:underline px-1.5 py-0.5 cursor-pointer">Ta bort</button>
               </div>
             </div>
           `).join('');
-        }
       }
 
       if (purposesContainer) {
-        if (purposeFavorites.length === 0) {
-          purposesContainer.innerHTML = `<p class="text-[11px] text-slate-400 italic py-1">Inga favorit-ändamål sparade ännu.</p>`;
-        } else {
-          purposesContainer.innerHTML = purposeFavorites.map((item, idx) => `
-            <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-[#161f2e] border border-slate-200 dark:border-[#3e4c63] rounded-lg px-2.5 py-1.5 text-xs">
-              <span class="truncate font-medium text-slate-800 dark:text-slate-200">${escapeHtml(item)}</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="editFavoritePurpose(${idx})" class="text-[11px] font-semibold text-accent hover:underline cursor-pointer">Ändra</button>
-                <button type="button" onclick="deleteFavoritePurpose(${idx})" aria-label="Ta bort" class="text-slate-400 hover:text-red-500 px-1 cursor-pointer">✕</button>
+        purposesContainer.innerHTML = purposeFavorites.length === 0
+          ? '<p class="text-[11px] text-slate-400">Inga favorit-ändamål sparade.</p>'
+          : purposeFavorites.map((fav, idx) => `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-[#161f2e] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#334155]">
+              <span class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHtml(fav)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="editFavoritePurpose(${idx})" class="text-[11px] font-semibold text-accent hover:underline px-1.5 py-0.5 cursor-pointer">Ändra</button>
+                <button type="button" onclick="deleteFavoritePurpose(${idx})" class="text-[11px] font-semibold text-red-500 hover:underline px-1.5 py-0.5 cursor-pointer">Ta bort</button>
               </div>
             </div>
           `).join('');
+      }
+    }
+
+    function initThemeAndColors() {
+      document.querySelectorAll('.app-version-label').forEach(el => {
+        el.textContent = APP_VERSION;
+      });
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+
+      applyBgTone(localStorage.getItem(BG_TONE_KEY) || 'slate');
+
+      try {
+        const savedAccent = JSON.parse(localStorage.getItem(ACCENT_KEY) || 'null');
+        if (savedAccent?.accent) {
+          setAccentColor(savedAccent.accent, savedAccent.hover, savedAccent.soft);
+        } else {
+          setAccentColor('#f97316', '#ea580c', 'rgba(249,115,22,0.15)');
         }
+      } catch (e) {
+        setAccentColor('#f97316', '#ea580c', 'rgba(249,115,22,0.15)');
+      }
+
+      const savedFont = localStorage.getItem(FONT_KEY);
+      if (savedFont) {
+        setAppFont(savedFont);
+        const fontSelect = document.getElementById('font-select');
+        if (fontSelect) fontSelect.value = savedFont;
+      }
+
+      const savedRegNr = localStorage.getItem(REG_NR_KEY) || '';
+      const regInput = document.getElementById('reg-nr-input');
+      if (regInput) regInput.value = savedRegNr;
+      saveRegNr(savedRegNr);
+
+      const monthInput = document.getElementById('export-month');
+      if (monthInput && !monthInput.value) {
+        monthInput.value = getLocalDateStr().slice(0, 7);
       }
     }
 
@@ -951,10 +1146,10 @@
         if (isPrivate) {
           workBtn.className = inactiveClasses;
           workBtn.setAttribute('aria-pressed', 'false');
-          privateBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-amber-500 bg-amber-500 text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
+          privateBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-amber-500 bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
           privateBtn.setAttribute('aria-pressed', 'true');
         } else {
-          workBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-accent bg-accent text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
+          workBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-accent bg-accent bg-accent-grad text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
           workBtn.setAttribute('aria-pressed', 'true');
           privateBtn.className = inactiveClasses;
           privateBtn.setAttribute('aria-pressed', 'false');
@@ -977,6 +1172,40 @@
       }
     }
 
+    function syncOdoEndPrefix(forceEmpty = false) {
+      const startEl = document.getElementById('odo-start');
+      const endEl = document.getElementById('odo-end');
+      if (!startEl || !endEl || editingTripId) return;
+
+      const rawStart = String(startEl.value || '').replace(/\D/g, '');
+      const prefix = rawStart.slice(0, 2);
+      const currentEnd = String(endEl.value || '');
+      const prevAuto = endEl.dataset.autoPrefix || '';
+
+      if (prefix.length === 2) {
+        if (forceEmpty || currentEnd === '' || currentEnd === prevAuto) {
+          endEl.value = prefix;
+          endEl.dataset.autoPrefix = prefix;
+        }
+      } else if (currentEnd === prevAuto) {
+        endEl.value = '';
+        endEl.dataset.autoPrefix = '';
+      }
+    }
+
+    function handleOdoStartInput() {
+      syncOdoEndPrefix(false);
+      updateLiveDistance();
+    }
+
+    function handleOdoEndFocus() {
+      const endEl = document.getElementById('odo-end');
+      if (!endEl) return;
+      if (!endEl.value) {
+        syncOdoEndPrefix(true);
+      }
+    }
+
     function updateLiveDistance() {
       const start = parseFloat(document.getElementById('odo-start').value);
       const end = parseFloat(document.getElementById('odo-end').value);
@@ -992,21 +1221,17 @@
     }
 
     // Automatisk tidtagning för pågående resa
-    function getCurrentTimeHHMM(dateObj = new Date()) {
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLocalTimeStr(dateObj = new Date()) {
       const h = String(dateObj.getHours()).padStart(2, '0');
       const m = String(dateObj.getMinutes()).padStart(2, '0');
       return `${h}:${m}`;
-    }
-
-    function formatElapsedDuration(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const hrs = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      if (hrs > 0) {
-        return `${hrs} tim ${String(mins).padStart(2, '0')} min`;
-      }
-      return `${mins} min ${String(secs).padStart(2, '0')} sek`;
     }
 
     function loadActiveTrip() {
@@ -1016,102 +1241,114 @@
       } catch (e) {
         activeTrip = null;
       }
-      updateActiveTripUI();
+      renderActiveTripState();
+    }
+
+    function saveActiveTrip() {
+      if (activeTrip) {
+        localStorage.setItem(ACTIVE_TRIP_KEY, JSON.stringify(activeTrip));
+      } else {
+        localStorage.removeItem(ACTIVE_TRIP_KEY);
+      }
+    }
+
+    function formatElapsed(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h} tim ${String(m).padStart(2, '0')} min`;
+      return `${m} min ${String(s).padStart(2, '0')} sek`;
+    }
+
+    function renderActiveTripState() {
+      const banner = document.getElementById('active-trip-banner');
+      const dot = document.getElementById('trip-timer-dot');
+      const statusEl = document.getElementById('trip-timer-status');
+      const subEl = document.getElementById('trip-timer-sub');
+      const resetBtn = document.getElementById('reset-trip-timer-btn');
+      const submitBtn = document.getElementById('submit-btn');
+
+      if (!banner || !statusEl || !subEl) return;
+
+      if (activeTripInterval) {
+        clearInterval(activeTripInterval);
+        activeTripInterval = null;
+      }
+
+      if (editingTripId) {
+        banner.classList.add('hidden');
+        if (submitBtn) submitBtn.textContent = 'Uppdatera resa';
+        return;
+      }
+
+      banner.classList.remove('hidden');
+
+      if (activeTrip && activeTrip.startedAt) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
+        statusEl.textContent = `Pågående resa • Startad ${activeTrip.startTime}`;
+        const updateSub = () => {
+          if (!activeTrip) return;
+          const elapsed = formatElapsed(Date.now() - activeTrip.startedAt);
+          subEl.textContent = `${activeTrip.date} • Pågått i ${elapsed}`;
+        };
+        updateSub();
+        activeTripInterval = setInterval(updateSub, 1000);
+        if (resetBtn) resetBtn.classList.remove('hidden');
+        if (submitBtn) submitBtn.textContent = 'Avsluta & spara resa';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+        statusEl.textContent = 'Ingen pågående resa';
+        subEl.textContent = 'Tryck på Starta resa längst ner för starttid';
+        if (resetBtn) resetBtn.classList.add('hidden');
+        if (submitBtn) submitBtn.textContent = 'Starta resa';
+      }
     }
 
     function startActiveTrip() {
       const now = new Date();
       activeTrip = {
         startedAt: now.getTime(),
-        date: now.toISOString().split('T')[0],
-        startTime: getCurrentTimeHHMM(now)
+        date: getLocalDateStr(now),
+        startTime: getLocalTimeStr(now)
       };
-      localStorage.setItem(ACTIVE_TRIP_KEY, JSON.stringify(activeTrip));
-      updateActiveTripUI();
-      showFormToast(`Resa startad kl. ${activeTrip.startTime}. Fyll i slutmätare när du är framme.`, 'success');
+      saveActiveTrip();
+      renderActiveTripState();
+      showToast(`Resa startad kl. ${activeTrip.startTime}. Fyll i slutmätare och tryck på Avsluta & spara resa när du är framme.`, 'success');
     }
 
-    function resetActiveTrip(showFeedback = false) {
+    function resetActiveTrip(notify = false) {
       activeTrip = null;
-      localStorage.removeItem(ACTIVE_TRIP_KEY);
-      if (activeTripInterval) {
-        clearInterval(activeTripInterval);
-        activeTripInterval = null;
-      }
-      updateActiveTripUI();
-      if (showFeedback) {
-        showFormToast('Pågående resa avbruten.', 'success');
+      saveActiveTrip();
+      renderActiveTripState();
+      if (notify) {
+        showToast('Pågående resa avbröts.', 'info');
       }
     }
 
-    function updateActiveTripUI() {
-      const statusEl = document.getElementById('trip-timer-status');
-      const subEl = document.getElementById('trip-timer-sub');
-      const dotEl = document.getElementById('trip-timer-dot');
-      const resetBtn = document.getElementById('reset-trip-timer-btn');
-      const submitBtn = document.getElementById('submit-btn');
-
-      if (!statusEl || !subEl || !dotEl || !submitBtn) return;
-
-      if (editingTripId) {
-        statusEl.textContent = 'Redigerar sparad resa';
-        subEl.textContent = 'Justera tider, datum eller mätarställning nedan';
-        dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-        if (resetBtn) resetBtn.classList.add('hidden');
-        submitBtn.textContent = 'Spara ändringar';
-        return;
-      }
-
-      if (activeTrip && activeTrip.startedAt) {
-        const elapsed = Date.now() - activeTrip.startedAt;
-        statusEl.textContent = `Resa pågår • Startad ${activeTrip.startTime}`;
-        subEl.textContent = `Körtid: ${formatElapsedDuration(elapsed)}`;
-        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
-        if (resetBtn) resetBtn.classList.remove('hidden');
-        submitBtn.textContent = 'Avsluta & spara resa';
-
-        if (!activeTripInterval) {
-          activeTripInterval = setInterval(() => {
-            if (!activeTrip || editingTripId) {
-              clearInterval(activeTripInterval);
-              activeTripInterval = null;
-              return;
-            }
-            const sub = document.getElementById('trip-timer-sub');
-            if (sub) {
-              sub.textContent = `Körtid: ${formatElapsedDuration(Date.now() - activeTrip.startedAt)}`;
-            }
-          }, 1000);
-        }
-      } else {
-        statusEl.textContent = 'Ingen pågående resa';
-        subEl.textContent = 'Tryck på Starta resa längst ner för starttid';
-        dotEl.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
-        if (resetBtn) resetBtn.classList.add('hidden');
-        submitBtn.textContent = 'Starta resa';
-      }
-    }
-
-    // Favoriter i formuläret
+    // Favoriter i formuläret (snabbvalsknappar under fälten)
     function renderFavoriteDropdowns() {
-      const configs = [
+      const targets = [
         { containerId: 'fav-dropdown-start', inputId: 'start-addr' },
-        { containerId: 'fav-dropdown-end', inputId: 'end-addr' },
-        { containerId: 'fav-dropdown-via', inputId: 'via-addr' }
+        { containerId: 'fav-dropdown-via', inputId: 'via-addr' },
+        { containerId: 'fav-dropdown-end', inputId: 'end-addr' }
       ];
 
-      configs.forEach(({ containerId, inputId }) => {
+      targets.forEach(({ containerId, inputId }) => {
         const container = document.getElementById(containerId);
         if (!container) return;
-        if (!favorites.length) {
+
+        if (favorites.length === 0) {
           container.innerHTML = '';
           return;
         }
+
         container.innerHTML = `
           <div class="flex flex-wrap gap-1">
             ${favorites.map(fav => `
-              <button type="button" onclick="applyFavoriteToInput('${inputId}', '${escapeAttr(fav)}')"
-                class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-slate-100/70 dark:bg-[#1b2536]/70 border border-slate-200/80 dark:border-[#334155]/80 text-slate-500 dark:text-slate-400 hover:border-accent/60 hover:text-accent transition-colors cursor-pointer">
+              <button type="button"
+                onclick="applyFavoriteToInput('${inputId}', '${escapeJsString(fav)}')"
+                class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-transparent border border-slate-200/80 dark:border-[#334155]/80 text-slate-500 dark:text-slate-400 hover:border-accent/60 hover:text-accent active:border-accent active:text-accent transition-colors cursor-pointer truncate max-w-full">
                 ${escapeHtml(fav)}
               </button>
             `).join('')}
@@ -1123,15 +1360,18 @@
     function renderPurposeFavoriteDropdown() {
       const container = document.getElementById('fav-dropdown-purpose');
       if (!container) return;
-      if (!purposeFavorites.length) {
+
+      if (purposeFavorites.length === 0) {
         container.innerHTML = '';
         return;
       }
+
       container.innerHTML = `
         <div class="flex flex-wrap gap-1">
           ${purposeFavorites.map(fav => `
-            <button type="button" onclick="applyFavoriteToInput('purpose', '${escapeAttr(fav)}')"
-              class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-slate-100/70 dark:bg-[#1b2536]/70 border border-slate-200/80 dark:border-[#334155]/80 text-slate-500 dark:text-slate-400 hover:border-accent/60 hover:text-accent transition-colors cursor-pointer">
+            <button type="button"
+              onclick="applyFavoriteToInput('purpose', '${escapeJsString(fav)}')"
+              class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-transparent border border-slate-200/80 dark:border-[#334155]/80 text-slate-500 dark:text-slate-400 hover:border-accent/60 hover:text-accent active:border-accent active:text-accent transition-colors cursor-pointer truncate max-w-full">
               ${escapeHtml(fav)}
             </button>
           `).join('')}
@@ -1148,36 +1388,64 @@
 
     function saveFavoriteFromInput(inputId) {
       const input = document.getElementById(inputId);
-      const val = (input && input.value ? input.value : '').trim();
+      const val = (input?.value || '').trim();
       if (!val) {
-        showFormToast('Skriv in en adress eller ort först innan du sparar som favorit.', 'error');
+        showToast('Skriv in en adress eller ort i fältet först.', 'error');
         return;
       }
       if (!favorites.includes(val)) {
         favorites.push(val);
         saveFavorites();
         renderFavoriteDropdowns();
-        showFormToast(`"${val}" sparades i favorit-orter.`, 'success');
+        showToast(`"${val}" sparades som favorit-ort.`, 'success');
       } else {
-        showFormToast(`"${val}" finns redan bland dina favoriter.`, 'success');
+        showToast(`"${val}" finns redan bland dina favoriter.`, 'info');
       }
     }
 
     function savePurposeFavorite() {
       const input = document.getElementById('purpose');
-      const val = (input && input.value ? input.value : '').trim();
+      const val = (input?.value || '').trim();
       if (!val) {
-        showFormToast('Skriv in ett ändamål först innan du sparar som favorit.', 'error');
+        showToast('Skriv in ett ändamål i fältet först.', 'error');
         return;
       }
       if (!purposeFavorites.includes(val)) {
         purposeFavorites.push(val);
         savePurposeFavorites();
         renderPurposeFavoriteDropdown();
-        showFormToast(`"${val}" sparades i favorit-ändamål.`, 'success');
+        showToast(`"${val}" sparades som favorit-ändamål.`, 'success');
       } else {
-        showFormToast(`"${val}" finns redan bland dina favoriter.`, 'success');
+        showToast(`"${val}" finns redan bland dina favorit-ändamål.`, 'info');
       }
+    }
+
+    // Meddelanderutor (Toast)
+    let toastTimer = null;
+    function showToast(message, variant = 'success', target = 'auto') {
+      const boxId = target === 'export'
+        ? 'export-toast-box'
+        : target === 'list'
+          ? 'toast-box'
+          : (currentTab === 'register' ? 'form-toast-box' : 'toast-box');
+
+      const box = document.getElementById(boxId);
+      if (!box) return;
+
+      const styles = {
+        success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300',
+        error: 'bg-red-500/15 border-red-500/40 text-red-700 dark:text-red-300',
+        info: 'bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300'
+      };
+
+      box.className = `rounded-xl p-3 text-xs font-semibold border transition-all ${styles[variant] || styles.info}`;
+      box.textContent = message;
+      box.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4500);
     }
 
     // Spara / Starta / Redigera resa
@@ -1191,98 +1459,107 @@
         });
         odoStartInput.value = sorted[0].odoEnd;
       }
+      syncOdoEndPrefix(true);
       updateLiveDistance();
     }
 
     function handleTripSubmit(e) {
       e.preventDefault();
 
-      // Om ingen resa är igång och vi inte redigerar en gammal resa: starta resan
+      // Om ingen resa pågår och vi inte redigerar -> Starta resa nu
       if (!editingTripId && !activeTrip) {
         startActiveTrip();
         return;
       }
 
-      const type = document.getElementById('type').value || 'Tjänst';
+      const type = document.getElementById('type').value;
       const isPrivate = type === 'Privat';
       const odoStart = parseFloat(document.getElementById('odo-start').value);
       const odoEnd = parseFloat(document.getElementById('odo-end').value);
-      const startAddr = isPrivate ? '' : document.getElementById('start-addr').value.trim();
-      const viaAddr = isPrivate ? '' : document.getElementById('via-addr').value.trim();
-      const endAddr = isPrivate ? '' : document.getElementById('end-addr').value.trim();
-      const purpose = isPrivate ? 'Privatresa' : document.getElementById('purpose').value.trim();
 
       if (isNaN(odoStart) || isNaN(odoEnd)) {
-        showFormToast('Fyll i både start- och slutmätarställning (km).', 'error');
+        showToast('Fyll i både start- och slutmätarställning (km).', 'error');
         return;
       }
-
       if (odoEnd < odoStart) {
-        showFormToast('Slutmätarställningen kan inte vara lägre än startmätarställningen.', 'error');
+        showToast('Slutmätarställningen kan inte vara lägre än startmätarställningen.', 'error');
         return;
       }
 
-      if (!isPrivate && (!startAddr || !endAddr)) {
-        showFormToast('Fyll i både startadress och slutadress för tjänsteresa.', 'error');
-        return;
-      }
-
-      if (editingTripId) {
-        const idx = trips.findIndex(t => String(t.id) === String(editingTripId));
-        if (idx !== -1) {
-          const editedDate = document.getElementById('edit-date').value || trips[idx].date;
-          const editedStartTime = document.getElementById('start-time').value || trips[idx].startTime || '';
-          const editedEndTime = document.getElementById('end-time').value || trips[idx].endTime || '';
-
-          trips[idx] = {
-            ...trips[idx],
-            date: editedDate,
-            startTime: editedStartTime,
-            endTime: editedEndTime,
-            type,
-            startAddr,
-            viaAddr,
-            endAddr,
-            odoStart,
-            odoEnd,
-            purpose
-          };
-          saveTrips();
-          cancelEdit();
-          renderTrips();
-          updateStats();
-          showToast('Resan har uppdaterats!', 'success');
-          switchTab('export');
-        }
-        return;
-      }
+      const distance = Math.round((odoEnd - odoStart) * 10) / 10;
+      const startAddr = isPrivate ? '' : (document.getElementById('start-addr').value || '').trim();
+      const viaAddr = isPrivate ? '' : (document.getElementById('via-addr').value || '').trim();
+      const endAddr = isPrivate ? '' : (document.getElementById('end-addr').value || '').trim();
+      const purpose = isPrivate ? '' : (document.getElementById('purpose').value || '').trim();
 
       const now = new Date();
-      const tripDate = (activeTrip && activeTrip.date) ? activeTrip.date : now.toISOString().split('T')[0];
-      const tripStartTime = (activeTrip && activeTrip.startTime) ? activeTrip.startTime : getCurrentTimeHHMM(now);
-      const tripEndTime = getCurrentTimeHHMM(now);
+      let dateStr = '';
+      let startTimeStr = '';
+      let endTimeStr = '';
+
+      if (editingTripId) {
+        const existing = trips.find(t => t.id === editingTripId);
+        dateStr = document.getElementById('edit-date').value || (existing ? existing.date : getLocalDateStr(now));
+        startTimeStr = document.getElementById('start-time').value || (existing ? existing.startTime : '');
+        endTimeStr = document.getElementById('end-time').value || (existing ? existing.endTime : '');
+
+        trips = trips.map(t => t.id === editingTripId ? {
+          ...t,
+          date: dateStr,
+          startTime: startTimeStr,
+          endTime: endTimeStr,
+          type,
+          odoStart,
+          odoEnd,
+          distance,
+          startAddr,
+          viaAddr,
+          endAddr,
+          purpose
+        } : t);
+
+        saveTrips();
+        const updatedId = editingTripId;
+        cancelEdit();
+        updateStats();
+        renderTrips();
+        switchTab('export');
+        showToast('Resan har uppdaterats.', 'success', 'list');
+        return;
+      }
+
+      // Avsluta & spara aktiv resa
+      dateStr = activeTrip?.date || getLocalDateStr(now);
+      startTimeStr = activeTrip?.startTime || getLocalTimeStr(now);
+      endTimeStr = getLocalTimeStr(now);
 
       const newTrip = {
         id: `trip-${Date.now()}`,
-        date: tripDate,
-        startTime: tripStartTime,
-        endTime: tripEndTime,
+        date: dateStr,
+        startTime: startTimeStr,
+        endTime: endTimeStr,
         type,
+        odoStart,
+        odoEnd,
+        distance,
         startAddr,
         viaAddr,
         endAddr,
-        odoStart,
-        odoEnd,
         purpose
       };
 
       trips.unshift(newTrip);
       saveTrips();
-      resetActiveTrip(false);
+
+      activeTrip = null;
+      saveActiveTrip();
+      renderActiveTripState();
 
       // Rensa fält och förifyll nästa startmätarställning
       document.getElementById('odo-start').value = odoEnd;
       document.getElementById('odo-end').value = '';
+      document.getElementById('odo-end').dataset.autoPrefix = '';
+      syncOdoEndPrefix(true);
       document.getElementById('start-addr').value = '';
       document.getElementById('via-addr').value = '';
       document.getElementById('end-addr').value = '';
@@ -1291,15 +1568,14 @@
       updateStats();
       renderTrips();
 
-      const dist = Math.round((odoEnd - odoStart) * 10) / 10;
-      showFormToast(`Resa sparad (${dist.toLocaleString('sv-SE')} km, kl. ${tripStartTime}–${tripEndTime})!`, 'success');
+      showToast(`Resa sparad (${distance.toLocaleString('sv-SE')} km, kl. ${startTimeStr}–${endTimeStr}).`, 'success');
     }
 
-    function startEditTrip(id) {
-      const trip = trips.find(t => String(t.id) === String(id));
+    function editTrip(id) {
+      const trip = trips.find(t => t.id === String(id));
       if (!trip) return;
 
-      editingTripId = String(trip.id);
+      editingTripId = trip.id;
       switchTab('register');
 
       document.getElementById('form-title').textContent = 'Redigera resa';
@@ -1307,19 +1583,20 @@
       document.getElementById('edit-date-wrapper').classList.remove('hidden');
       document.getElementById('edit-time-wrapper').classList.remove('hidden');
 
+      setTripType(trip.type || 'Tjänst');
       document.getElementById('edit-date').value = trip.date || '';
       document.getElementById('start-time').value = trip.startTime || '';
       document.getElementById('end-time').value = trip.endTime || '';
-      setTripType(trip.type || 'Tjänst');
-      document.getElementById('odo-start').value = trip.odoStart;
-      document.getElementById('odo-end').value = trip.odoEnd;
+      document.getElementById('odo-start').value = trip.odoStart ?? '';
+      document.getElementById('odo-end').value = trip.odoEnd ?? '';
+      document.getElementById('odo-end').dataset.autoPrefix = '';
       document.getElementById('start-addr').value = trip.startAddr || '';
       document.getElementById('via-addr').value = trip.viaAddr || '';
       document.getElementById('end-addr').value = trip.endAddr || '';
-      document.getElementById('purpose').value = trip.type === 'Privat' ? '' : (trip.purpose || '');
+      document.getElementById('purpose').value = trip.purpose || '';
 
       updateLiveDistance();
-      updateActiveTripUI();
+      renderActiveTripState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1330,34 +1607,32 @@
       document.getElementById('edit-date-wrapper').classList.add('hidden');
       document.getElementById('edit-time-wrapper').classList.add('hidden');
 
+      setTripType('Tjänst');
       document.getElementById('edit-date').value = '';
       document.getElementById('start-time').value = '';
       document.getElementById('end-time').value = '';
-      setTripType('Tjänst');
       document.getElementById('odo-end').value = '';
+      document.getElementById('odo-end').dataset.autoPrefix = '';
       document.getElementById('start-addr').value = '';
       document.getElementById('via-addr').value = '';
       document.getElementById('end-addr').value = '';
       document.getElementById('purpose').value = '';
 
       prefillLatestOdometer();
-      updateActiveTripUI();
+      renderActiveTripState();
     }
 
-    // Ta bort resa med bekräftelsemodal
-    function askDeleteTrip(id) {
-      const trip = trips.find(t => String(t.id) === String(id));
+    // Borttagning av resa med bekräftelsemodal
+    function promptDeleteTrip(id) {
+      const trip = trips.find(t => t.id === String(id));
       if (!trip) return;
-      pendingDeleteTripId = String(trip.id);
-
-      const dist = Math.round(((Number(trip.odoEnd) || 0) - (Number(trip.odoStart) || 0)) * 10) / 10;
-      const route = trip.type === 'Privat'
-        ? 'Privatresa'
-        : `${trip.startAddr || '?'} → ${trip.endAddr || '?'}`;
-
+      pendingDeleteTripId = trip.id;
       const desc = document.getElementById('delete-modal-desc');
       if (desc) {
-        desc.textContent = `Vill du ta bort resan från ${trip.date} (${route}, ${dist} km)?`;
+        const route = trip.type === 'Privat'
+          ? 'Privatresa'
+          : [trip.startAddr, trip.endAddr].filter(Boolean).join(' → ') || 'Tjänsteresa';
+        desc.textContent = `Vill du ta bort "${route}" (${trip.date}, ${trip.distance} km)?`;
       }
       document.getElementById('delete-modal').classList.remove('hidden');
     }
@@ -1369,253 +1644,271 @@
 
     function confirmDeleteTrip() {
       if (!pendingDeleteTripId) return;
-      trips = trips.filter(t => String(t.id) !== String(pendingDeleteTripId));
+      trips = trips.filter(t => t.id !== pendingDeleteTripId);
       saveTrips();
       closeDeleteModal();
       updateStats();
       populateChartYears();
       renderMonthlyOverview();
       renderTrips();
-      showToast('Resan har tagits bort.', 'success');
+      showToast('Resan har tagits bort.', 'info', 'list');
     }
 
-    // Statistik, månadsdiagram & reselista
+    // Statistik, årsdiagram & månadsöversikt
     function updateStats() {
       let total = 0;
       let work = 0;
       let priv = 0;
 
       trips.forEach(t => {
-        const dist = Math.max(0, (Number(t.odoEnd) || 0) - (Number(t.odoStart) || 0));
-        total += dist;
-        if (t.type === 'Privat') priv += dist;
-        else work += dist;
+        const d = Number(t.distance) || 0;
+        total += d;
+        if (t.type === 'Privat') priv += d;
+        else work += d;
       });
 
-      document.getElementById('stat-total').textContent = `${Math.round(total).toLocaleString('sv-SE')} km`;
-      document.getElementById('stat-work').textContent = `${Math.round(work).toLocaleString('sv-SE')} km`;
-      document.getElementById('stat-private').textContent = `${Math.round(priv).toLocaleString('sv-SE')} km`;
+      const fmt = (n) => `${(Math.round(n * 10) / 10).toLocaleString('sv-SE')} km`;
+      const totalEl = document.getElementById('stat-total');
+      const workEl = document.getElementById('stat-work');
+      const privEl = document.getElementById('stat-private');
+      if (totalEl) totalEl.textContent = fmt(total);
+      if (workEl) workEl.textContent = fmt(work);
+      if (privEl) privEl.textContent = fmt(priv);
     }
 
     function populateChartYears() {
       const select = document.getElementById('chart-year-select');
       if (!select) return;
+
       const currentYear = String(new Date().getFullYear());
-      const years = new Set([currentYear]);
+      const yearsSet = new Set([currentYear]);
       trips.forEach(t => {
-        if (t.date && t.date.length >= 4) years.add(t.date.slice(0, 4));
+        if (t.date && t.date.length >= 4) {
+          yearsSet.add(t.date.slice(0, 4));
+        }
       });
-      const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
-      const prev = select.value;
+
+      const prevSelected = select.value;
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
       select.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
-      select.value = sortedYears.includes(prev) ? prev : currentYear;
+      if (prevSelected && yearsSet.has(prevSelected)) {
+        select.value = prevSelected;
+      } else {
+        select.value = currentYear;
+      }
     }
 
-    function selectMonthFromChart(year, monthIndex) {
+    function selectChartMonth(year, monthIndex) {
       const ym = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
-      const exportScope = document.getElementById('export-scope');
-      const exportMonth = document.getElementById('export-month');
-      if (exportScope) exportScope.value = 'month';
-      if (exportMonth) exportMonth.value = ym;
-      toggleMonthPicker();
+      const scopeEl = document.getElementById('export-scope');
+      const monthEl = document.getElementById('export-month');
+      if (scopeEl) {
+        scopeEl.value = 'month';
+        toggleMonthPicker();
+      }
+      if (monthEl) {
+        monthEl.value = ym;
+      }
       renderMonthlyOverview();
     }
 
     function renderMonthlyOverview() {
-      const select = document.getElementById('chart-year-select');
+      const yearSelect = document.getElementById('chart-year-select');
       const chartContainer = document.getElementById('yearly-chart-container');
       const tableContainer = document.getElementById('monthly-table-container');
-      const selectedInfo = document.getElementById('chart-selected-info');
-      if (!select || !chartContainer || !tableContainer) return;
+      const infoEl = document.getElementById('chart-selected-info');
+      if (!yearSelect || !chartContainer || !tableContainer) return;
 
-      const year = select.value || String(new Date().getFullYear());
+      const year = yearSelect.value || String(new Date().getFullYear());
       const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
-      const monthly = Array.from({ length: 12 }, () => ({ work: 0, priv: 0 }));
+      const fullMonthNames = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
+
+      const monthly = Array.from({ length: 12 }, (_, idx) => ({
+        idx,
+        short: monthNames[idx],
+        full: fullMonthNames[idx],
+        work: 0,
+        priv: 0,
+        total: 0,
+        count: 0
+      }));
 
       trips.forEach(t => {
-        if (!t.date || !t.date.startsWith(`${year}-`)) return;
+        if (!t.date || !t.date.startsWith(year + '-')) return;
         const mIdx = parseInt(t.date.slice(5, 7), 10) - 1;
-        if (mIdx < 0 || mIdx > 11) return;
-        const dist = Math.max(0, (Number(t.odoEnd) || 0) - (Number(t.odoStart) || 0));
-        if (t.type === 'Privat') monthly[mIdx].priv += dist;
-        else monthly[mIdx].work += dist;
+        if (mIdx >= 0 && mIdx < 12) {
+          const d = Number(t.distance) || 0;
+          monthly[mIdx].total += d;
+          monthly[mIdx].count += 1;
+          if (t.type === 'Privat') monthly[mIdx].priv += d;
+          else monthly[mIdx].work += d;
+        }
       });
 
-      const maxTotal = Math.max(1, ...monthly.map(m => m.work + m.priv));
-      const exportMonthVal = (document.getElementById('export-month') || {}).value || '';
+      const maxVal = Math.max(10, ...monthly.map(m => m.total));
+      const selectedYm = document.getElementById('export-month')?.value || '';
+
+      if (infoEl) {
+        if (selectedYm.startsWith(year + '-')) {
+          const selIdx = parseInt(selectedYm.slice(5, 7), 10) - 1;
+          const m = monthly[selIdx];
+          if (m) {
+            infoEl.textContent = `${m.full}: ${Math.round(m.total).toLocaleString('sv-SE')} km`;
+          }
+        } else {
+          const yearSum = monthly.reduce((acc, m) => acc + m.total, 0);
+          infoEl.textContent = `Totalt ${year}: ${Math.round(yearSum).toLocaleString('sv-SE')} km`;
+        }
+      }
 
       chartContainer.innerHTML = `
-        <div class="grid grid-cols-12 gap-1.5 items-end h-36 px-1">
-          ${monthly.map((m, idx) => {
-            const total = m.work + m.priv;
-            const workPct = Math.round((m.work / maxTotal) * 100);
-            const privPct = Math.round((m.priv / maxTotal) * 100);
-            const ym = `${year}-${String(idx + 1).padStart(2, '0')}`;
-            const isSelected = exportMonthVal === ym;
+        <div class="grid grid-cols-12 gap-1.5 items-end h-32 px-1">
+          ${monthly.map(m => {
+            const ym = `${year}-${String(m.idx + 1).padStart(2, '0')}`;
+            const isSelected = ym === selectedYm;
+            const workPct = Math.round((m.work / maxVal) * 100);
+            const privPct = Math.round((m.priv / maxVal) * 100);
             return `
-              <button type="button" onclick="selectMonthFromChart('${year}', ${idx})"
-                class="flex flex-col items-center h-full justify-end gap-1 group cursor-pointer focus:outline-none">
-                <div class="w-full max-w-[22px] flex flex-col justify-end rounded-t-md overflow-hidden bg-slate-100 dark:bg-[#161f2e] h-28 ${isSelected ? 'ring-2 ring-accent' : ''}">
+              <button type="button" onclick="selectChartMonth('${year}', ${m.idx})"
+                title="${m.full}: Tjänst ${Math.round(m.work)} km, Privat ${Math.round(m.priv)} km"
+                class="flex flex-col items-center justify-end h-full group cursor-pointer focus:outline-none">
+                <div class="w-full max-w-[22px] flex-1 flex flex-col justify-end rounded-t-md overflow-hidden bg-slate-100 dark:bg-[#161f2e] ${isSelected ? 'ring-2 ring-accent' : ''}">
                   <div style="height: ${privPct}%" class="w-full bg-amber-400 transition-all"></div>
                   <div style="height: ${workPct}%" class="w-full bg-accent transition-all"></div>
                 </div>
-                <span class="text-[10px] font-semibold ${isSelected ? 'text-accent font-bold' : 'text-slate-500 dark:text-slate-400'}">${monthNames[idx]}</span>
+                <span class="mt-1.5 text-[10px] font-semibold ${isSelected ? 'text-accent' : 'text-slate-500 dark:text-slate-400'}">${m.short}</span>
               </button>
             `;
           }).join('')}
         </div>
       `;
 
-      const activeMonths = monthly
-        .map((m, idx) => ({ ...m, idx, name: monthNames[idx], total: m.work + m.priv }))
-        .filter(m => m.total > 0);
-
-      if (selectedInfo && exportMonthVal.startsWith(`${year}-`)) {
-        const selIdx = parseInt(exportMonthVal.slice(5, 7), 10) - 1;
-        if (selIdx >= 0 && selIdx <= 11) {
-          const sm = monthly[selIdx];
-          selectedInfo.textContent = `${monthNames[selIdx]} ${year}: ${Math.round(sm.work + sm.priv)} km`;
-        }
-      } else if (selectedInfo) {
-        selectedInfo.textContent = '';
-      }
-
+      const activeMonths = monthly.filter(m => m.count > 0);
       if (activeMonths.length === 0) {
-        tableContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Inga resor registrerade för ${year}.</p>`;
+        tableContainer.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-2">Inga resor registrerade under ${year}.</p>`;
       } else {
         tableContainer.innerHTML = `
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead>
-                <tr class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#334155]">
-                  <th class="py-1.5 font-semibold">Månad</th>
-                  <th class="py-1.5 font-semibold text-right">Tjänst</th>
-                  <th class="py-1.5 font-semibold text-right">Privat</th>
-                  <th class="py-1.5 font-semibold text-right">Totalt</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-[#2c3a4f]">
-                ${activeMonths.map(m => `
-                  <tr onclick="selectMonthFromChart('${year}', ${m.idx})" class="hover:bg-slate-50 dark:hover:bg-[#1b2536] cursor-pointer">
-                    <td class="py-2 font-semibold text-slate-800 dark:text-slate-200">${m.name} ${year}</td>
-                    <td class="py-2 text-right text-accent font-medium">${Math.round(m.work)} km</td>
-                    <td class="py-2 text-right text-amber-500 font-medium">${Math.round(m.priv)} km</td>
-                    <td class="py-2 text-right font-bold text-slate-900 dark:text-white">${Math.round(m.total)} km</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
+          <div class="space-y-1.5">
+            ${activeMonths.map(m => `
+              <button type="button" onclick="selectChartMonth('${year}', ${m.idx})"
+                class="w-full flex items-center justify-between text-xs px-2.5 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-[#1b2536] transition-colors cursor-pointer text-left">
+                <span class="font-semibold text-slate-800 dark:text-slate-200">${m.full} <span class="text-[11px] font-normal text-slate-400">(${m.count} st)</span></span>
+                <div class="flex items-center gap-3 font-medium">
+                  <span class="text-accent">${Math.round(m.work).toLocaleString('sv-SE')} km</span>
+                  <span class="text-amber-500">${Math.round(m.priv).toLocaleString('sv-SE')} km</span>
+                  <span class="font-bold text-slate-900 dark:text-white w-16 text-right">${Math.round(m.total).toLocaleString('sv-SE')} km</span>
+                </div>
+              </button>
+            `).join('')}
           </div>
         `;
       }
     }
 
+    // Rendera reselistan
     function renderTrips() {
-      const container = document.getElementById('trips-list');
+      const listEl = document.getElementById('trips-list');
       const countEl = document.getElementById('trip-count');
-      if (!container) return;
+      if (!listEl) return;
 
       const sorted = [...trips].sort((a, b) => {
         if (a.date !== b.date) return b.date.localeCompare(a.date);
+        const tA = a.startTime || '';
+        const tB = b.startTime || '';
+        if (tA !== tB) return tB.localeCompare(tA);
         return (Number(b.odoEnd) || 0) - (Number(a.odoEnd) || 0);
       });
 
       if (countEl) countEl.textContent = `${sorted.length} st`;
 
       if (sorted.length === 0) {
-        container.innerHTML = `
+        listEl.innerHTML = `
           <div class="bg-white dark:bg-[#232f42] rounded-2xl p-6 text-center border border-slate-200 dark:border-[#334155]">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Inga registrerade resor ännu.</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Inga resor registrerade ännu.</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = sorted.map(t => {
-        const dist = Math.round(((Number(t.odoEnd) || 0) - (Number(t.odoStart) || 0)) * 10) / 10;
+      listEl.innerHTML = sorted.map(t => {
         const isPrivate = t.type === 'Privat';
         const badgeClass = isPrivate
           ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
           : 'bg-accent-soft text-accent border-accent/30';
 
         const timeLabel = (t.startTime || t.endTime)
-          ? `<span class="text-slate-400 dark:text-slate-500">• ${escapeHtml(t.startTime || '--:--')}–${escapeHtml(t.endTime || '--:--')}</span>`
+          ? ` • ${escapeHtml(t.startTime || '')}${t.endTime ? '–' + escapeHtml(t.endTime) : ''}`
           : '';
 
-        const routeHtml = isPrivate
-          ? `<p class="text-sm font-bold text-slate-900 dark:text-white">Privatresa</p>`
-          : `<p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(t.startAddr || '')}${t.viaAddr ? ` <span class="text-slate-400 font-normal">via</span> ${escapeHtml(t.viaAddr)}` : ''} <span class="text-accent">→</span> ${escapeHtml(t.endAddr || '')}</p>`;
-
-        const purposeHtml = (!isPrivate && t.purpose)
-          ? `<p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(t.purpose)}</p>`
-          : '';
+        const routeParts = [t.startAddr, t.viaAddr ? `(via ${t.viaAddr})` : '', t.endAddr].filter(Boolean);
+        const routeText = isPrivate
+          ? 'Privatresa'
+          : (routeParts.length > 0 ? routeParts.map(escapeHtml).join(' → ') : 'Tjänsteresa');
 
         return `
-          <article class="bg-white dark:bg-[#232f42] rounded-2xl p-4 border border-slate-200 dark:border-[#334155] shadow-xs space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="space-y-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="px-2 py-0.5 rounded-md font-bold border ${badgeClass}">${isPrivate ? 'Privat' : 'Tjänst'}</span>
-                  <span class="font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(t.date || '')}</span>
-                  ${timeLabel}
-                </div>
-                ${routeHtml}
-                ${purposeHtml}
+          <article class="bg-white dark:bg-[#232f42] rounded-2xl p-3.5 border border-slate-200 dark:border-[#334155] shadow-xs flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${badgeClass}">${escapeHtml(t.type || 'Tjänst')}</span>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(t.date || '')}${timeLabel}</span>
               </div>
-              <div class="text-right shrink-0">
-                <p class="text-base font-extrabold text-slate-900 dark:text-white">${dist.toLocaleString('sv-SE')} km</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">${Number(t.odoStart).toLocaleString('sv-SE')} → ${Number(t.odoEnd).toLocaleString('sv-SE')}</p>
-              </div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${routeText}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Mätare: ${Number(t.odoStart).toLocaleString('sv-SE')} → ${Number(t.odoEnd).toLocaleString('sv-SE')} km
+                ${t.purpose ? ` • <span class="text-slate-700 dark:text-slate-300">${escapeHtml(t.purpose)}</span>` : ''}
+              </p>
             </div>
 
-            <div class="pt-2 border-t border-slate-100 dark:border-[#2e3c52] flex justify-end gap-2">
-              <button type="button" data-action="edit" data-id="${escapeAttr(t.id)}"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#293548] text-slate-700 dark:text-slate-200 hover:border-accent border border-transparent transition-colors cursor-pointer">
-                Redigera
-              </button>
-              <button type="button" data-action="delete" data-id="${escapeAttr(t.id)}"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer">
-                Ta bort
-              </button>
+            <div class="flex flex-col items-end gap-2 shrink-0">
+              <span class="text-sm font-extrabold text-slate-900 dark:text-white">${Number(t.distance).toLocaleString('sv-SE')} km</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="editTrip('${escapeJsString(t.id)}')" title="Redigera resa"
+                  class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#293548] text-slate-700 dark:text-slate-200 hover:text-accent text-[11px] font-semibold transition-colors cursor-pointer">
+                  Ändra
+                </button>
+                <button type="button" onclick="promptDeleteTrip('${escapeJsString(t.id)}')" title="Ta bort resa"
+                  class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#293548] text-slate-500 dark:text-slate-400 hover:text-red-500 text-[11px] font-semibold transition-colors cursor-pointer">
+                  Ta bort
+                </button>
+              </div>
             </div>
           </article>
         `;
       }).join('');
     }
 
-    // Excel-export och import
+    // Excel-export & import
     function toggleMonthPicker() {
       const scope = document.getElementById('export-scope').value;
       const wrapper = document.getElementById('export-month-wrapper');
-      if (wrapper) {
-        if (scope === 'month') wrapper.classList.remove('hidden');
-        else wrapper.classList.add('hidden');
-      }
+      if (!wrapper) return;
+      if (scope === 'month') wrapper.classList.remove('hidden');
+      else wrapper.classList.add('hidden');
     }
 
     function exportExcel() {
       if (typeof XLSX === 'undefined') {
-        showExportToast('Excel-biblioteket kunde inte laddas. Kontrollera internetanslutningen.', 'error');
+        showToast('Excel-biblioteket kunde inte laddas. Kontrollera internetanslutningen.', 'error', 'export');
         return;
       }
 
       const scope = document.getElementById('export-scope').value;
-      const monthVal = document.getElementById('export-month').value;
-      const yearVal = document.getElementById('chart-year-select').value || String(new Date().getFullYear());
+      const selectedMonth = document.getElementById('export-month').value;
+      const selectedYear = document.getElementById('chart-year-select')?.value || String(new Date().getFullYear());
 
       let filtered = [...trips];
-      let fileSuffix = 'alla';
+      let periodLabel = 'Alla_resor';
 
-      if (scope === 'month' && monthVal) {
-        filtered = filtered.filter(t => t.date && t.date.startsWith(monthVal));
-        fileSuffix = monthVal;
+      if (scope === 'month' && selectedMonth) {
+        filtered = filtered.filter(t => (t.date || '').startsWith(selectedMonth));
+        periodLabel = selectedMonth;
       } else if (scope === 'year') {
-        filtered = filtered.filter(t => t.date && t.date.startsWith(`${yearVal}-`));
-        fileSuffix = yearVal;
+        filtered = filtered.filter(t => (t.date || '').startsWith(selectedYear));
+        periodLabel = selectedYear;
       }
 
       if (filtered.length === 0) {
-        showExportToast('Inga resor att exportera för vald period.', 'error');
+        showToast('Det finns inga resor att exportera för den valda perioden.', 'error', 'export');
         return;
       }
 
@@ -1625,88 +1918,86 @@
       });
 
       const regNr = localStorage.getItem(REG_NR_KEY) || '';
-      let workKm = 0;
-      let privateKm = 0;
-      let workCount = 0;
-      let privateCount = 0;
+      const rows = filtered.map(t => ({
+        'Datum': t.date || '',
+        'Starttid': t.startTime || '',
+        'Sluttid': t.endTime || '',
+        'Typ': t.type || 'Tjänst',
+        'Reg-nr': regNr,
+        'Mätare start (km)': Number(t.odoStart) || 0,
+        'Mätare slut (km)': Number(t.odoEnd) || 0,
+        'Sträcka (km)': Number(t.distance) || 0,
+        'Sträcka (mil)': Math.round(((Number(t.distance) || 0) / 10) * 100) / 100,
+        'Startadress': t.startAddr || '',
+        'Via': t.viaAddr || '',
+        'Slutadress': t.endAddr || '',
+        'Ändamål': t.purpose || ''
+      }));
 
-      const rows = filtered.map(t => {
-        const dist = Math.round(((Number(t.odoEnd) || 0) - (Number(t.odoStart) || 0)) * 10) / 10;
-        const distMil = Math.round((dist / 10) * 100) / 100;
+      // Sammanställning av tjänstemil och privata mil längst ner i Excel-filen
+      let workKm = 0;
+      let workCount = 0;
+      let privKm = 0;
+      let privCount = 0;
+
+      filtered.forEach(t => {
+        const d = Number(t.distance) || 0;
         if (t.type === 'Privat') {
-          privateKm += dist;
-          privateCount++;
+          privKm += d;
+          privCount += 1;
         } else {
-          workKm += dist;
-          workCount++;
+          workKm += d;
+          workCount += 1;
         }
-        return {
-          'Datum': t.date || '',
-          'Starttid': t.startTime || '',
-          'Sluttid': t.endTime || '',
-          'Typ': t.type || 'Tjänst',
-          'Startadress': t.startAddr || '',
-          'Via': t.viaAddr || '',
-          'Slutadress': t.endAddr || '',
-          'Startmätare (km)': Number(t.odoStart) || 0,
-          'Slutmätare (km)': Number(t.odoEnd) || 0,
-          'Sträcka (km)': dist,
-          'Sträcka (mil)': distMil,
-          'Ändamål': t.purpose || '',
-          'Reg-nr': regNr
-        };
       });
 
-      const totalKm = Math.round((workKm + privateKm) * 10) / 10;
-      const workKmRounded = Math.round(workKm * 10) / 10;
-      const privateKmRounded = Math.round(privateKm * 10) / 10;
+      const totalKm = workKm + privKm;
+      const totalCount = workCount + privCount;
+      const round2 = (n) => Math.round(n * 100) / 100;
 
-      // Sammanställningsrader längst ner i Excel-filen
       rows.push({});
       rows.push({
         'Datum': 'SAMMANSTÄLLNING',
+        'Starttid': 'Antal resor',
         'Typ': 'Kategori',
-        'Startadress': 'Antal resor',
         'Sträcka (km)': 'Totalt (km)',
-        'Sträcka (mil)': 'Totalt (mil)',
-        'Reg-nr': regNr
+        'Sträcka (mil)': 'Totalt (mil)'
       });
       rows.push({
-        'Datum': 'Sammanställning',
-        'Typ': 'Tjänsteresor',
-        'Startadress': `${workCount} st`,
-        'Sträcka (km)': workKmRounded,
-        'Sträcka (mil)': Math.round((workKmRounded / 10) * 100) / 100,
-        'Reg-nr': regNr
+        'Datum': 'Tjänsteresor',
+        'Starttid': workCount,
+        'Typ': 'Tjänst',
+        'Sträcka (km)': round2(workKm),
+        'Sträcka (mil)': round2(workKm / 10)
       });
       rows.push({
-        'Datum': 'Sammanställning',
-        'Typ': 'Privatresor',
-        'Startadress': `${privateCount} st`,
-        'Sträcka (km)': privateKmRounded,
-        'Sträcka (mil)': Math.round((privateKmRounded / 10) * 100) / 100,
-        'Reg-nr': regNr
+        'Datum': 'Privatresor',
+        'Starttid': privCount,
+        'Typ': 'Privat',
+        'Sträcka (km)': round2(privKm),
+        'Sträcka (mil)': round2(privKm / 10)
       });
       rows.push({
-        'Datum': 'Sammanställning',
-        'Typ': 'Totalt',
-        'Startadress': `${filtered.length} st`,
-        'Sträcka (km)': totalKm,
-        'Sträcka (mil)': Math.round((totalKm / 10) * 100) / 100,
-        'Reg-nr': regNr
+        'Datum': 'Totalt',
+        'Starttid': totalCount,
+        'Typ': 'Alla',
+        'Sträcka (km)': round2(totalKm),
+        'Sträcka (mil)': round2(totalKm / 10)
       });
 
       const ws = XLSX.utils.json_to_sheet(rows);
       ws['!cols'] = [
-        { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 14 },
-        { wch: 22 }, { wch: 18 }, { wch: 22 }, { wch: 16 },
-        { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 12 }
+        { wch: 16 }, { wch: 11 }, { wch: 10 }, { wch: 10 }, { wch: 11 },
+        { wch: 17 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 22 },
+        { wch: 18 }, { wch: 22 }, { wch: 26 }
       ];
+
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Körjournal');
-      const fileName = `Korjournal_${regNr ? regNr.replace(/\s+/g, '') + '_' : ''}${fileSuffix}.xlsx`;
+      const fileName = `Korjournal_${periodLabel}${regNr ? '_' + regNr.replace(/\s+/g, '') : ''}.xlsx`;
       XLSX.writeFile(wb, fileName);
-      showExportToast(`Exporterade ${filtered.length} resor till ${fileName}.`, 'success');
+
+      showToast(`Exporterade ${filtered.length} resor till ${fileName}.`, 'success', 'export');
     }
 
     function triggerExcelImport() {
@@ -1718,194 +2009,99 @@
     }
 
     function handleExcelImport(event) {
-      const file = event.target.files && event.target.files[0];
+      const file = event.target.files?.[0];
       if (!file) return;
 
       if (typeof XLSX === 'undefined') {
-        showExportToast('Excel-biblioteket kunde inte laddas.', 'error');
+        showToast('Excel-biblioteket kunde inte laddas.', 'error', 'export');
         return;
       }
 
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = (e) => {
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
           const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
+          const summaryLabels = ['SAMMANSTÄLLNING', 'TJÄNSTERESOR', 'PRIVATRESOR', 'TOTALT'];
           let importedCount = 0;
-          let skippedCount = 0;
 
           jsonRows.forEach((row, idx) => {
-            const getCol = (names) => {
-              for (const key of Object.keys(row)) {
-                const norm = key.trim().toLowerCase();
-                if (names.includes(norm)) return row[key];
-              }
-              return '';
-            };
+            const rawDate = String(row['Datum'] || '').trim();
+            if (!rawDate || summaryLabels.includes(rawDate.toUpperCase())) return;
 
-            const rawDate = String(getCol(['datum', 'date']) || '').trim();
-            if (!rawDate || rawDate.toLowerCase().startsWith('sammanställning')) return;
+            const odoStart = parseFloat(row['Mätare start (km)']);
+            const odoEnd = parseFloat(row['Mätare slut (km)']);
+            if (isNaN(odoStart) || isNaN(odoEnd)) return;
 
-            const startTime = String(getCol(['starttid', 'start time']) || '').trim();
-            const endTime = String(getCol(['sluttid', 'end time']) || '').trim();
-            const rawType = String(getCol(['typ', 'type']) || 'Tjänst').trim();
-            const type = rawType.toLowerCase().startsWith('priv') ? 'Privat' : 'Tjänst';
-            const startAddr = String(getCol(['startadress', 'från', 'start']) || '').trim();
-            const viaAddr = String(getCol(['via', 'via-adress']) || '').trim();
-            const endAddr = String(getCol(['slutadress', 'till', 'slut']) || '').trim();
-            const purpose = String(getCol(['ändamål', 'anteckning', 'purpose']) || '').trim();
+            const distance = !isNaN(parseFloat(row['Sträcka (km)']))
+              ? Math.round(parseFloat(row['Sträcka (km)']) * 10) / 10
+              : Math.round((odoEnd - odoStart) * 10) / 10;
 
-            const odoStart = parseFloat(String(getCol(['startmätare (km)', 'startmätare', 'start km'])).replace(',', '.'));
-            let odoEnd = parseFloat(String(getCol(['slutmätare (km)', 'slutmätare', 'slut km'])).replace(',', '.'));
-            const distCol = parseFloat(String(getCol(['sträcka (km)', 'sträcka', 'km'])).replace(',', '.'));
-
-            if (isNaN(odoStart)) return;
-            if (isNaN(odoEnd) && !isNaN(distCol)) {
-              odoEnd = odoStart + distCol;
-            }
-            if (isNaN(odoEnd)) return;
-
-            const isDuplicate = trips.some(t =>
-              t.date === rawDate &&
-              Number(t.odoStart) === odoStart &&
-              Number(t.odoEnd) === odoEnd
-            );
-
-            if (isDuplicate) {
-              skippedCount++;
-              return;
-            }
+            const type = String(row['Typ'] || 'Tjänst').trim() === 'Privat' ? 'Privat' : 'Tjänst';
 
             trips.push({
-              id: `trip-imp-${Date.now()}-${idx}`,
+              id: `imp-${Date.now()}-${idx}`,
               date: rawDate,
-              startTime,
-              endTime,
+              startTime: String(row['Starttid'] || '').trim(),
+              endTime: String(row['Sluttid'] || '').trim(),
               type,
-              startAddr,
-              viaAddr,
-              endAddr,
               odoStart,
               odoEnd,
-              purpose
+              distance,
+              startAddr: String(row['Startadress'] || '').trim(),
+              viaAddr: String(row['Via'] || '').trim(),
+              endAddr: String(row['Slutadress'] || '').trim(),
+              purpose: String(row['Ändamål'] || '').trim()
             });
             importedCount++;
           });
 
-          saveTrips();
-          updateStats();
-          populateChartYears();
-          renderMonthlyOverview();
-          renderTrips();
-          prefillLatestOdometer();
-
-          showExportToast(`Importerade ${importedCount} resor${skippedCount ? ` (${skippedCount} dubbletter hoppades över)` : ''}.`, 'success');
+          if (importedCount > 0) {
+            saveTrips();
+            updateStats();
+            populateChartYears();
+            renderMonthlyOverview();
+            renderTrips();
+            prefillLatestOdometer();
+            showToast(`Importerade ${importedCount} resor från Excel-filen.`, 'success', 'export');
+          } else {
+            showToast('Hittade inga giltiga resor i Excel-filen.', 'error', 'export');
+          }
         } catch (err) {
-          showExportToast('Kunde inte läsa filen. Kontrollera att det är en giltig Excel- eller CSV-fil.', 'error');
+          showToast('Kunde inte läsa Excel-filen. Kontrollera filformatet.', 'error', 'export');
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // Automatiska versaler för 2- och 3-bokstavsförkortningar (t.ex. ab -> AB, ica -> ICA)
-    function setupShortWordAutoCaps() {
-      const commonSmallWords = new Set([
-        'av', 'på', 'om', 'de', 'vi', 'ni', 'du', 'en', 'et', 'är', 'gå', 'se', 'ta', 'ge', 'få', 'bo', 'må', 'så', 'då', 'nu', 'ju', 'ty', 'ej', 'ut', 'in', 'åt', 'ur',
-        'och', 'att', 'för', 'med', 'som', 'har', 'kan', 'ska', 'var', 'den', 'det', 'sig', 'sin', 'sitt', 'vår', 'era', 'han', 'hon', 'dem', 'oss', 'man', 'men', 'när', 'här', 'där', 'hur', 'vad', 'vem', 'vil', 'ett', 'tre', 'fyra', 'fem', 'sex', 'sju', 'tio', 'tolv', 'bil', 'hem', 'väg', 'ort', 'dag', 'tid', 'ny', 'nya', 'bra', 'fel', 'mer', 'mot', 'hos', 'vid', 'upp', 'ner', 'hit', 'dit', 'hem', 'bort'
-      ]);
-
-      const transformText = (text, isBlur) => {
-        return text.replace(/(^|[\s,./()\-])([a-zåäö]{2,3})(?=$|[\s,./()\-])/gi, (match, prefix, word, offset) => {
-          const endPos = offset + match.length;
-          // Vänta om användaren fortfarande skriver på det sista ordet i fältet
-          if (!isBlur && endPos === text.length) {
-            return match;
-          }
-          if (commonSmallWords.has(word.toLowerCase())) {
-            return match;
-          }
-          return prefix + word.toUpperCase();
-        });
-      };
-
-      const targetIds = ['start-addr', 'end-addr', 'via-addr', 'purpose', 'new-fav-place-input', 'new-fav-purpose-input'];
-      targetIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-
-        el.addEventListener('input', () => {
-          const start = el.selectionStart;
-          const end = el.selectionEnd;
-          const updated = transformText(el.value, false);
-          if (updated !== el.value) {
-            el.value = updated;
-            if (typeof start === 'number' && typeof end === 'number') {
-              el.setSelectionRange(start, end);
-            }
-          }
-        });
-
-        el.addEventListener('blur', () => {
-          const updated = transformText(el.value, true);
-          if (updated !== el.value) {
-            el.value = updated;
-          }
-        });
-      });
-    }
-
-    // Meddelanderutor & Escaping
-    function showBoxMessage(boxId, message, type) {
-      const box = document.getElementById(boxId);
-      if (!box) return;
-      box.textContent = message;
-      box.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-700', 'dark:text-emerald-300', 'border-emerald-500/30', 'bg-red-500/10', 'text-red-700', 'dark:text-red-300', 'border-red-500/30');
-
-      if (type === 'error') {
-        box.classList.add('bg-red-500/10', 'text-red-700', 'dark:text-red-300', 'border-red-500/30');
-      } else {
-        box.classList.add('bg-emerald-500/10', 'text-emerald-700', 'dark:text-emerald-300', 'border-emerald-500/30');
-      }
-
-      clearTimeout(box._hideTimer);
-      box._hideTimer = setTimeout(() => {
-        box.classList.add('hidden');
-      }, 4000);
-    }
-
-    function showFormToast(msg, type = 'success') {
-      showBoxMessage('form-toast-box', msg, type);
-    }
-
-    function showToast(msg, type = 'success') {
-      showBoxMessage('toast-box', msg, type);
-    }
-
-    function showExportToast(msg, type = 'success') {
-      showBoxMessage('export-toast-box', msg, type);
-    }
-
+    // Säker stränghantering för HTML och inline-JS
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, '&#039;');
     }
 
-    function escapeAttr(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    function escapeJsString(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '\\r');
     }
 
-    // Initiering vid sidladdning
-    window.addEventListener('DOMContentLoaded', () => {
+    // Initiera appen
+    document.addEventListener('DOMContentLoaded', () => {
       initThemeAndColors();
       loadData();
       loadActiveTrip();
+      handleTripTypeChange();
       renderFavoriteDropdowns();
       renderPurposeFavoriteDropdown();
       prefillLatestOdometer();
@@ -1913,23 +2109,14 @@
       populateChartYears();
       renderMonthlyOverview();
       renderTrips();
-      setupShortWordAutoCaps();
 
-      const tripForm = document.getElementById('trip-form');
-      if (tripForm) {
-        tripForm.addEventListener('submit', handleTripSubmit);
+      const form = document.getElementById('trip-form');
+      if (form) {
+        form.addEventListener('submit', handleTripSubmit);
       }
 
-      const tripsList = document.getElementById('trips-list');
-      if (tripsList) {
-        tripsList.addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-action]');
-          if (!btn) return;
-          const action = btn.getAttribute('data-action');
-          const id = btn.getAttribute('data-id');
-          if (action === 'edit') startEditTrip(id);
-          if (action === 'delete') askDeleteTrip(id);
-        });
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     });
   </script>
