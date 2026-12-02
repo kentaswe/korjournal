@@ -137,6 +137,15 @@
     input[type="number"] {
       -moz-appearance: textfield;
     }
+
+    /* Dölj rullningslist på horisontella favorit-rader */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-[100dvh] flex flex-col transition-colors duration-200 pb-16">
@@ -305,7 +314,13 @@
 
       <!-- Favorit-orter -->
       <div class="space-y-2.5">
-        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Favorit-orter</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Favorit-orter</p>
+          <button type="button" onclick="loadSampleFavorites()"
+            class="text-[11px] font-semibold text-accent hover:underline cursor-pointer">
+            Lägg in exempelfavoriter
+          </button>
+        </div>
         <div class="flex gap-1.5">
           <input type="text" id="new-fav-place-input" placeholder="Ny ort eller adress..."
             oninput="toUppercaseInput(this)"
@@ -338,6 +353,24 @@
         class="w-full bg-slate-100 dark:bg-[#293548] border border-slate-200 dark:border-[#3e4c63] hover:border-accent text-slate-800 dark:text-slate-100 font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors cursor-pointer">
         Klar
       </button>
+    </div>
+  </div>
+
+  <!-- Snabbväljare för många favoriter (sökbar lista) -->
+  <div id="fav-picker-modal" onclick="if(event.target === this) closeFavQuickPicker()"
+    class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="theme-card bg-white dark:bg-[#232f42] border border-slate-200 dark:border-[#334155] rounded-2xl w-full max-w-sm max-h-[85vh] flex flex-col p-4 shadow-xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="fav-picker-title" class="text-sm font-bold text-slate-900 dark:text-white">Välj favorit</h2>
+        <button type="button" onclick="closeFavQuickPicker()" aria-label="Stäng"
+          class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#2f3d54] cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <input type="text" id="fav-picker-search" placeholder="Sök bland favoriter..."
+        oninput="renderFavQuickPickerList()"
+        class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-white px-3 py-2 rounded-xl text-xs font-medium focus:outline-none focus:border-accent transition-colors">
+      <div id="fav-picker-list" class="flex-1 overflow-y-auto space-y-1.5 min-h-[120px] max-h-64"></div>
     </div>
   </div>
 
@@ -479,59 +512,83 @@
 
           <!-- Adressfält och favorit-orter (döljs automatiskt vid privatresa) -->
           <div id="address-fields-wrapper" class="grid grid-cols-2 gap-3">
+            <datalist id="fav-places-datalist"></datalist>
+            <datalist id="fav-purposes-datalist"></datalist>
+
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label for="start-addr" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Startadress</label>
-                <button type="button" onclick="saveFavoriteFromInput('start-addr')" title="Spara som favorit" aria-label="Spara startadress som favorit"
-                  class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
-                    <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
-                  </svg>
-                </button>
+                <div class="flex items-center gap-0.5">
+                  <button type="button" onclick="openFavQuickPicker('start-addr', 'place')" title="Välj från favoriter" aria-label="Välj startadress från favoriter"
+                    class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" onclick="saveFavoriteFromInput('start-addr')" title="Spara som favorit" aria-label="Spara startadress som favorit"
+                    class="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
+                      <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
+                      <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                  </button>
+                </div>
               </div>
-              <input type="text" id="start-addr" placeholder="Från"
+              <input type="text" id="start-addr" list="fav-places-datalist" placeholder="Från"
                 oninput="toUppercaseInput(this)"
                 class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
-              <div id="fav-dropdown-start" class="mt-1.5"></div>
             </div>
 
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label for="end-addr" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Slutadress</label>
-                <button type="button" onclick="saveFavoriteFromInput('end-addr')" title="Spara som favorit" aria-label="Spara slutadress som favorit"
-                  class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
-                    <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
-                  </svg>
-                </button>
+                <div class="flex items-center gap-0.5">
+                  <button type="button" onclick="openFavQuickPicker('end-addr', 'place')" title="Välj från favoriter" aria-label="Välj slutadress från favoriter"
+                    class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" onclick="saveFavoriteFromInput('end-addr')" title="Spara som favorit" aria-label="Spara slutadress som favorit"
+                    class="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
+                      <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
+                      <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                  </button>
+                </div>
               </div>
-              <input type="text" id="end-addr" placeholder="Till"
+              <input type="text" id="end-addr" list="fav-places-datalist" placeholder="Till"
                 oninput="toUppercaseInput(this)"
                 class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
-              <div id="fav-dropdown-end" class="mt-1.5"></div>
             </div>
 
             <!-- Via-adress -->
             <div id="via-field-container" class="col-span-2">
               <div class="flex justify-between items-center mb-1">
                 <label for="via-addr" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Via-adress / Ort (valfritt)</label>
-                <button type="button" onclick="saveFavoriteFromInput('via-addr')" title="Spara som favorit" aria-label="Spara via-adress som favorit"
-                  class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
-                    <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
-                  </svg>
-                </button>
+                <div class="flex items-center gap-0.5">
+                  <button type="button" onclick="openFavQuickPicker('via-addr', 'place')" title="Välj från favoriter" aria-label="Välj via-adress från favoriter"
+                    class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" onclick="saveFavoriteFromInput('via-addr')" title="Spara som favorit" aria-label="Spara via-adress som favorit"
+                    class="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
+                      <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
+                      <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                  </button>
+                </div>
               </div>
-              <input type="text" id="via-addr" placeholder="Via (mellanstopp)"
+              <input type="text" id="via-addr" list="fav-places-datalist" placeholder="Via (mellanstopp)"
                 oninput="toUppercaseInput(this)"
                 class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
-              <div id="fav-dropdown-via" class="mt-1.5"></div>
             </div>
           </div>
 
@@ -539,18 +596,25 @@
           <div id="purpose-wrapper">
             <div class="flex justify-between items-center mb-1">
               <label for="purpose" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Ändamål / Anteckning (valfritt)</label>
-              <button type="button" onclick="savePurposeFavorite()" title="Spara som favorit" aria-label="Spara ändamål som favorit"
-                class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
-                  <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
-                  <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
-                </svg>
-              </button>
+              <div class="flex items-center gap-0.5">
+                <button type="button" onclick="openFavQuickPicker('purpose', 'purpose')" title="Välj från favoriter" aria-label="Välj ändamål från favoriter"
+                  class="p-1 rounded-md text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                  </svg>
+                </button>
+                <button type="button" onclick="savePurposeFavorite()" title="Spara som favorit" aria-label="Spara ändamål som favorit"
+                  class="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-accent-soft transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
+                    <polyline stroke-linecap="round" stroke-linejoin="round" points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline stroke-linecap="round" stroke-linejoin="round" points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                </button>
+              </div>
             </div>
-            <input type="text" id="purpose" placeholder="T.ex. Kundmöte, leverans..."
+            <input type="text" id="purpose" list="fav-purposes-datalist" placeholder="T.ex. Kundmöte, leverans..."
               class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-slate-50 px-3 py-3 rounded-xl text-sm font-medium focus:outline-none focus:border-accent transition-colors">
-            <div id="fav-dropdown-purpose" class="mt-1.5"></div>
           </div>
 
           <!-- Spara-knapp (Starta resa -> Avsluta & spara resa) -->
@@ -606,83 +670,73 @@
               <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span> Privat
             </span>
           </div>
-          <span id="chart-selected-info" class="text-xs font-semibold text-accent"></span>
+          <span id="chart-selected-info" class="font-semibold text-accent"></span>
         </div>
 
-        <!-- Stapeldiagram -->
+        <!-- Stapeldiagram (12 månader) -->
         <div id="yearly-chart-container" class="pt-2"></div>
 
-        <!-- Månadstabell -->
-        <div id="monthly-table-container" class="pt-2 border-t border-slate-200 dark:border-[#334155]"></div>
+        <!-- Detaljerad månadstabell -->
+        <div id="monthly-table-container" class="pt-2 border-t border-slate-100 dark:border-[#334155]"></div>
       </section>
 
-      <!-- Exportsektion -->
+      <!-- Export & Import -->
       <section class="theme-card bg-white dark:bg-[#232f42] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Exportera &amp; Importera Excel (.xlsx)</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ladda ner komplett reselista eller läs in resor från en tidigare Excel-fil.</p>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Exportera &amp; Importera</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ladda ner som Excel (.xlsx) eller återställ från fil</p>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="export-scope" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Period</label>
+            <label for="export-scope" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Period</label>
             <select id="export-scope" onchange="toggleMonthPicker()"
-              class="w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-white px-3 py-2.5 rounded-lg text-sm font-medium focus:outline-none focus:border-accent">
-              <option value="month">Vald månad</option>
-              <option value="year">Hela valda året</option>
+              class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-white px-3 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-accent cursor-pointer">
               <option value="all">Alla registrerade resor</option>
+              <option value="year">Valt år i diagrammet</option>
+              <option value="month">Specifik månad</option>
             </select>
           </div>
 
-          <div id="export-month-wrapper">
-            <label for="export-month" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Välj månad</label>
-            <input type="month" id="export-month"
-              class="w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-white px-3 py-2.5 rounded-lg text-sm font-medium focus:outline-none focus:border-accent">
+          <div id="export-month-wrapper" class="hidden">
+            <label for="export-month" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Välj månad</label>
+            <input type="month" id="export-month" onchange="renderMonthlyOverview()"
+              class="theme-input w-full bg-slate-50 dark:bg-[#161f2e] border-2 border-slate-300 dark:border-[#4b5b76] text-slate-900 dark:text-white px-3 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-accent">
           </div>
         </div>
 
-        <div id="export-toast-box" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button type="button" onclick="exportExcel()"
-            class="w-full bg-accent bg-accent-grad hover:opacity-95 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-            </svg>
+            class="w-full bg-accent bg-accent-grad hover:opacity-95 text-white font-semibold py-3 px-4 rounded-xl text-xs shadow-md transition-all cursor-pointer">
             Exportera (.xlsx)
           </button>
-
           <button type="button" onclick="triggerExcelImport()"
-            class="w-full bg-slate-100 dark:bg-[#293548] border border-slate-200 dark:border-[#3e4c63] hover:border-accent text-slate-800 dark:text-slate-100 font-semibold py-3 px-4 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-            </svg>
+            class="theme-input w-full bg-slate-100 dark:bg-[#293548] border border-slate-200 dark:border-[#3e4c63] hover:border-accent text-slate-800 dark:text-slate-100 font-semibold py-3 px-4 rounded-xl text-xs transition-colors cursor-pointer">
             Importera (.xlsx)
           </button>
-          <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
+          <input type="file" id="import-excel-input" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)">
         </div>
+
+        <div id="export-toast-box" class="hidden rounded-xl p-3 text-xs font-semibold border transition-all"></div>
       </section>
 
-      <!-- Meddelande- och bekräftelseruta (placerad direkt ovanför registrerade resor) -->
-      <div id="toast-box" class="hidden rounded-2xl p-3.5 text-sm font-medium border transition-all"></div>
-
-      <!-- Lista med registrerade resor -->
+      <!-- Lista över registrerade resor -->
       <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Registrerade resor</h2>
-          <span id="trip-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 st</span>
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Registrerade resor</h2>
+          <span id="trip-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 st</span>
         </div>
 
+        <div id="toast-box" class="hidden rounded-xl p-3 text-xs font-semibold border transition-all"></div>
         <div id="trips-list" class="space-y-2.5"></div>
       </section>
     </div>
   </main>
 
   <script>
-    // Ändra versionsnumret här vid nya uppdateringar:
     const APP_VERSION = 'v1.11';
-
-    // Nycklar för localStorage
     const STORAGE_KEY = 'korjournal_trips_v1';
     const FAVORITES_KEY = 'korjournal_favorites_v1';
     const PURPOSE_FAVORITES_KEY = 'korjournal_purpose_favorites_v1';
@@ -701,37 +755,7 @@
     let editingTripId = null;
     let pendingDeleteTripId = null;
     let currentTab = 'register';
-
-    // Ladda och spara data i localStorage
-    function loadData() {
-      try {
-        const savedTrips = localStorage.getItem(STORAGE_KEY);
-        if (savedTrips) {
-          const parsed = JSON.parse(savedTrips);
-          trips = Array.isArray(parsed)
-            ? parsed.map((t, i) => ({ ...t, id: String(t.id || `trip-${Date.now()}-${i}`) }))
-            : [];
-        } else {
-          trips = [];
-        }
-      } catch (e) {
-        trips = [];
-      }
-
-      try {
-        const savedFavs = localStorage.getItem(FAVORITES_KEY);
-        favorites = savedFavs ? JSON.parse(savedFavs) : ['Hem', 'Kontoret'];
-      } catch (e) {
-        favorites = ['Hem', 'Kontoret'];
-      }
-
-      try {
-        const savedPurposeFavs = localStorage.getItem(PURPOSE_FAVORITES_KEY);
-        purposeFavorites = savedPurposeFavs ? JSON.parse(savedPurposeFavs) : ['Kundmöte', 'Leverans', 'Serviceärende'];
-      } catch (e) {
-        purposeFavorites = ['Kundmöte', 'Leverans', 'Serviceärende'];
-      }
-    }
+    let favPickerTarget = { inputId: 'start-addr', category: 'place' };
 
     function saveTrips() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
@@ -743,6 +767,112 @@
 
     function savePurposeFavorites() {
       localStorage.setItem(PURPOSE_FAVORITES_KEY, JSON.stringify(purposeFavorites));
+    }
+
+    function setTripType(selectedType) {
+      const typeInput = document.getElementById('type');
+      if (typeInput) typeInput.value = selectedType;
+      handleTripTypeChange();
+    }
+
+    function handleTripTypeChange() {
+      const typeVal = document.getElementById('type')?.value || 'Tjänst';
+      const isPrivate = typeVal === 'Privat';
+
+      const workBtn = document.getElementById('btn-type-work');
+      const privBtn = document.getElementById('btn-type-private');
+      const addrWrapper = document.getElementById('address-fields-wrapper');
+      const purposeWrapper = document.getElementById('purpose-wrapper');
+
+      if (workBtn && privBtn) {
+        if (isPrivate) {
+          workBtn.setAttribute('aria-pressed', 'false');
+          workBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-slate-300 dark:border-[#4b5b76] bg-slate-50 dark:bg-[#161f2e] text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+
+          privBtn.setAttribute('aria-pressed', 'true');
+          privBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-amber-500 bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
+        } else {
+          workBtn.setAttribute('aria-pressed', 'true');
+          workBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-accent bg-accent bg-accent-grad text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
+
+          privBtn.setAttribute('aria-pressed', 'false');
+          privBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-slate-300 dark:border-[#4b5b76] bg-slate-50 dark:bg-[#161f2e] text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+        }
+      }
+
+      if (addrWrapper) addrWrapper.classList.toggle('hidden', isPrivate);
+      if (purposeWrapper) purposeWrapper.classList.toggle('hidden', isPrivate);
+    }
+
+    // Uppdatera förslagslistor (datalist) för fälten utan att ta plats i formuläret
+    function renderFavoriteDropdowns() {
+      const datalist = document.getElementById('fav-places-datalist');
+      if (!datalist) return;
+      datalist.innerHTML = favorites
+        .map(fav => `<option value="${escapeHtml(fav)}"></option>`)
+        .join('');
+    }
+
+    function renderPurposeFavoriteDropdown() {
+      const datalist = document.getElementById('fav-purposes-datalist');
+      if (!datalist) return;
+      datalist.innerHTML = purposeFavorites
+        .map(fav => `<option value="${escapeHtml(fav)}"></option>`)
+        .join('');
+    }
+
+    function openFavQuickPicker(inputId, category) {
+      favPickerTarget = { inputId, category };
+      const titleEl = document.getElementById('fav-picker-title');
+      const searchEl = document.getElementById('fav-picker-search');
+      const modal = document.getElementById('fav-picker-modal');
+
+      const labels = {
+        'start-addr': 'Välj startadress',
+        'end-addr': 'Välj slutadress',
+        'via-addr': 'Välj via-adress',
+        'purpose': 'Välj ändamål'
+      };
+      if (titleEl) titleEl.textContent = labels[inputId] || 'Välj favorit';
+      if (searchEl) searchEl.value = '';
+      renderFavQuickPickerList();
+      if (modal) modal.classList.remove('hidden');
+      setTimeout(() => searchEl?.focus(), 50);
+    }
+
+    function closeFavQuickPicker() {
+      document.getElementById('fav-picker-modal')?.classList.add('hidden');
+    }
+
+    function renderFavQuickPickerList() {
+      const listEl = document.getElementById('fav-picker-list');
+      const searchEl = document.getElementById('fav-picker-search');
+      if (!listEl) return;
+
+      const source = favPickerTarget.category === 'purpose' ? purposeFavorites : favorites;
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      const matches = q ? source.filter(item => item.toLowerCase().includes(q)) : source;
+
+      if (matches.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Ingen träff bland dina favoriter.</p>';
+        return;
+      }
+
+      listEl.innerHTML = matches.map(fav => `
+        <button type="button"
+          onclick="applyFavoriteToInput('${favPickerTarget.inputId}', '${escapeJsString(fav)}'); closeFavQuickPicker();"
+          class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-[#161f2e] hover:bg-accent-soft hover:text-accent border border-slate-200/80 dark:border-[#334155] text-slate-800 dark:text-slate-100 transition-colors cursor-pointer flex items-center justify-between">
+          <span>${escapeHtml(fav)}</span>
+          <span class="text-[10px] text-accent font-bold">Välj</span>
+        </button>
+      `).join('');
+    }
+
+    function applyFavoriteToInput(inputId, value) {
+      const input = document.getElementById(inputId);
+      if (input) {
+        input.value = value;
+      }
     }
 
     // Tema, accentfärg, bakgrund, typsnitt och reg-nr
@@ -1049,120 +1179,86 @@
       const regInput = document.getElementById('reg-nr-input');
       if (regInput) regInput.value = savedRegNr;
       saveRegNr(savedRegNr);
-
-      const monthInput = document.getElementById('export-month');
-      if (monthInput && !monthInput.value) {
-        monthInput.value = getLocalDateStr().slice(0, 7);
-      }
     }
 
-    function addFavoritePlaceFromModal() {
-      const input = document.getElementById('new-fav-place-input');
-      const val = (input.value || '').trim();
-      if (!val) return;
-      if (!favorites.includes(val)) {
-        favorites.push(val);
-        saveFavorites();
-        renderFavoriteDropdowns();
-      }
-      input.value = '';
-      renderManageFavorites();
-    }
+    const DEFAULT_FAVORITE_PLACES = [
+      'Hem',
+      'Kontoret',
+      'GBG',
+      'Stockholm',
+      'Malmö',
+      'ABB Västerås',
+      'ICA Lager',
+      'ÅF Göteborg',
+      'KTH Campus',
+      'SJ Depå'
+    ];
 
-    function editFavoritePlace(idx) {
-      const current = favorites[idx];
-      if (current === undefined) return;
-      const input = document.getElementById('new-fav-place-input');
-      if (input) {
-        input.value = current;
-        input.focus();
-      }
-      favorites.splice(idx, 1);
-      saveFavorites();
-      renderFavoriteDropdowns();
-      renderManageFavorites();
-    }
+    const DEFAULT_FAVORITE_PURPOSES = [
+      'Kundmöte',
+      'Leverans',
+      'Serviceärende',
+      'Möte hos ABB',
+      'Inköp på ICA',
+      'Besök på ÅF',
+      'Utbildning'
+    ];
 
-    function deleteFavoritePlace(idx) {
-      favorites.splice(idx, 1);
-      saveFavorites();
-      renderFavoriteDropdowns();
-      renderManageFavorites();
-    }
-
-    function addFavoritePurposeFromModal() {
-      const input = document.getElementById('new-fav-purpose-input');
-      const val = (input.value || '').trim();
-      if (!val) return;
-      if (!purposeFavorites.includes(val)) {
-        purposeFavorites.push(val);
-        savePurposeFavorites();
-        renderPurposeFavoriteDropdown();
-      }
-      input.value = '';
-      renderManageFavorites();
-    }
-
-    function editFavoritePurpose(idx) {
-      const current = purposeFavorites[idx];
-      if (current === undefined) return;
-      const input = document.getElementById('new-fav-purpose-input');
-      if (input) {
-        input.value = current;
-        input.focus();
-      }
-      purposeFavorites.splice(idx, 1);
-      savePurposeFavorites();
-      renderPurposeFavoriteDropdown();
-      renderManageFavorites();
-    }
-
-    function deleteFavoritePurpose(idx) {
-      purposeFavorites.splice(idx, 1);
-      savePurposeFavorites();
-      renderPurposeFavoriteDropdown();
-      renderManageFavorites();
-    }
-
-    // Formulärhjälpare (Typ av resa, via-fält, mätarställning)
-    function setTripType(val) {
-      const typeInput = document.getElementById('type');
-      if (typeInput) {
-        typeInput.value = val;
-      }
-      handleTripTypeChange();
-    }
-
-    function handleTripTypeChange() {
-      const type = document.getElementById('type').value;
-      const isPrivate = type === 'Privat';
-      const addrWrapper = document.getElementById('address-fields-wrapper');
-      const purposeWrapper = document.getElementById('purpose-wrapper');
-      const workBtn = document.getElementById('btn-type-work');
-      const privateBtn = document.getElementById('btn-type-private');
-
-      if (workBtn && privateBtn) {
-        const inactiveClasses = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-slate-300 dark:border-[#4b5b76] bg-slate-50 dark:bg-[#161f2e] text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all cursor-pointer flex items-center justify-center gap-1.5';
-        if (isPrivate) {
-          workBtn.className = inactiveClasses;
-          workBtn.setAttribute('aria-pressed', 'false');
-          privateBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-amber-500 bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
-          privateBtn.setAttribute('aria-pressed', 'true');
+    // Ladda och spara data i localStorage
+    function loadData() {
+      try {
+        const savedTrips = localStorage.getItem(STORAGE_KEY);
+        if (savedTrips) {
+          const parsed = JSON.parse(savedTrips);
+          trips = Array.isArray(parsed)
+            ? parsed.map((t, i) => ({ ...t, id: String(t.id || `trip-${Date.now()}-${i}`) }))
+            : [];
         } else {
-          workBtn.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-accent bg-accent bg-accent-grad text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
-          workBtn.setAttribute('aria-pressed', 'true');
-          privateBtn.className = inactiveClasses;
-          privateBtn.setAttribute('aria-pressed', 'false');
+          trips = [];
         }
+      } catch (e) {
+        trips = [];
       }
 
-      if (isPrivate) {
-        addrWrapper.classList.add('hidden');
-        purposeWrapper.classList.add('hidden');
-      } else {
-        addrWrapper.classList.remove('hidden');
-        purposeWrapper.classList.remove('hidden');
+      try {
+        const savedFavs = localStorage.getItem(FAVORITES_KEY);
+        const parsedFavs = savedFavs ? JSON.parse(savedFavs) : null;
+        if (!parsedFavs || (parsedFavs.length === 2 && parsedFavs[0] === 'Hem' && parsedFavs[1] === 'Kontoret')) {
+          favorites = [...DEFAULT_FAVORITE_PLACES];
+          saveFavorites();
+        } else {
+          favorites = parsedFavs;
+        }
+      } catch (e) {
+        favorites = [...DEFAULT_FAVORITE_PLACES];
       }
+
+      try {
+        const savedPurposeFavs = localStorage.getItem(PURPOSE_FAVORITES_KEY);
+        const parsedPurpose = savedPurposeFavs ? JSON.parse(savedPurposeFavs) : null;
+        if (!parsedPurpose || (parsedPurpose.length === 3 && parsedPurpose[0] === 'Kundmöte')) {
+          purposeFavorites = [...DEFAULT_FAVORITE_PURPOSES];
+          savePurposeFavorites();
+        } else {
+          purposeFavorites = parsedPurpose;
+        }
+      } catch (e) {
+        purposeFavorites = [...DEFAULT_FAVORITE_PURPOSES];
+      }
+    }
+
+    function loadSampleFavorites() {
+      DEFAULT_FAVORITE_PLACES.forEach(p => {
+        if (!favorites.includes(p)) favorites.push(p);
+      });
+      DEFAULT_FAVORITE_PURPOSES.forEach(p => {
+        if (!purposeFavorites.includes(p)) purposeFavorites.push(p);
+      });
+      saveFavorites();
+      savePurposeFavorites();
+      renderFavoriteDropdowns();
+      renderPurposeFavoriteDropdown();
+      renderManageFavorites();
     }
 
     function toggleViaField(show) {
@@ -1326,64 +1422,72 @@
       }
     }
 
-    // Favoriter i formuläret (snabbvalsknappar under fälten)
-    function renderFavoriteDropdowns() {
-      const targets = [
-        { containerId: 'fav-dropdown-start', inputId: 'start-addr' },
-        { containerId: 'fav-dropdown-via', inputId: 'via-addr' },
-        { containerId: 'fav-dropdown-end', inputId: 'end-addr' }
-      ];
-
-      targets.forEach(({ containerId, inputId }) => {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-
-        if (favorites.length === 0) {
-          container.innerHTML = '';
-          return;
-        }
-
-        container.innerHTML = `
-          <div class="flex flex-wrap gap-1">
-            ${favorites.map(fav => `
-              <button type="button"
-                onclick="applyFavoriteToInput('${inputId}', '${escapeJsString(fav)}')"
-                class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-transparent border border-slate-200/80 dark:border-[#334155]/80 text-slate-500 dark:text-slate-400 hover:border-accent/60 hover:text-accent active:border-accent active:text-accent transition-colors cursor-pointer truncate max-w-full">
-                ${escapeHtml(fav)}
-              </button>
-            `).join('')}
-          </div>
-        `;
-      });
-    }
-
-    function renderPurposeFavoriteDropdown() {
-      const container = document.getElementById('fav-dropdown-purpose');
-      if (!container) return;
-
-      if (purposeFavorites.length === 0) {
-        container.innerHTML = '';
-        return;
+    function addFavoritePlaceFromModal() {
+      const input = document.getElementById('new-fav-place-input');
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      if (!favorites.includes(val)) {
+        favorites.push(val);
+        saveFavorites();
+        renderFavoriteDropdowns();
+        renderManageFavorites();
       }
-
-      container.innerHTML = `
-        <div class="flex flex-wrap gap-1">
-          ${purposeFavorites.map(fav => `
-            <button type="button"
-              onclick="applyFavoriteToInput('purpose', '${escapeJsString(fav)}')"
-              class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-transparent border border-slate-200/80 dark:border-[#334155]/80 text-slate-500 dark:text-slate-400 hover:border-accent/60 hover:text-accent active:border-accent active:text-accent transition-colors cursor-pointer truncate max-w-full">
-              ${escapeHtml(fav)}
-            </button>
-          `).join('')}
-        </div>
-      `;
+      if (input) input.value = '';
     }
 
-    function applyFavoriteToInput(inputId, value) {
-      const input = document.getElementById(inputId);
+    function editFavoritePlace(idx) {
+      const current = favorites[idx];
+      if (current === undefined) return;
+      const input = document.getElementById('new-fav-place-input');
       if (input) {
-        input.value = value;
+        input.value = current;
+        input.focus();
       }
+      favorites.splice(idx, 1);
+      saveFavorites();
+      renderFavoriteDropdowns();
+      renderManageFavorites();
+    }
+
+    function deleteFavoritePlace(idx) {
+      favorites.splice(idx, 1);
+      saveFavorites();
+      renderFavoriteDropdowns();
+      renderManageFavorites();
+    }
+
+    function addFavoritePurposeFromModal() {
+      const input = document.getElementById('new-fav-purpose-input');
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      if (!purposeFavorites.includes(val)) {
+        purposeFavorites.push(val);
+        savePurposeFavorites();
+        renderPurposeFavoriteDropdown();
+        renderManageFavorites();
+      }
+      if (input) input.value = '';
+    }
+
+    function editFavoritePurpose(idx) {
+      const current = purposeFavorites[idx];
+      if (current === undefined) return;
+      const input = document.getElementById('new-fav-purpose-input');
+      if (input) {
+        input.value = current;
+        input.focus();
+      }
+      purposeFavorites.splice(idx, 1);
+      savePurposeFavorites();
+      renderPurposeFavoriteDropdown();
+      renderManageFavorites();
+    }
+
+    function deleteFavoritePurpose(idx) {
+      purposeFavorites.splice(idx, 1);
+      savePurposeFavorites();
+      renderPurposeFavoriteDropdown();
+      renderManageFavorites();
     }
 
     function saveFavoriteFromInput(inputId) {
