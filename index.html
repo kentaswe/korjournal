@@ -758,4 +758,1338 @@
     const APP_VERSION = 'v1.12';
     const STORAGE_KEY = 'korjournal_trips_v1';
     const FAVORITES_KEY = 'korjournal_favorites_v1';
-// ... existing code ... -->
+    const PURPOSE_FAVORITES_KEY = 'korjournal_purpose_favorites_v1';
+    const REG_NR_KEY = 'korjournal_reg_nr_v1';
+    const ACTIVE_TRIP_KEY = 'korjournal_active_trip_v1';
+    const THEME_KEY = 'korjournal_theme_v1';
+    const ACCENT_KEY = 'korjournal_accent_v1';
+    const BG_TONE_KEY = 'korjournal_bg_tone_v1';
+    const FONT_KEY = 'korjournal_font_v1';
+
+    let trips = [];
+    let favoritePlaces = [];
+    let favoritePurposes = [];
+    let activeTrip = null;
+    let activeTimerInterval = null;
+    let editingId = null;
+    let pendingDeleteId = null;
+    let selectedChartMonth = null;
+    let currentPickerTargetId = null;
+    let currentPickerType = 'place';
+
+    const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
+    const MONTH_NAMES_FULL = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
+
+    // ==================== INITIERING ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applySavedAppearance();
+      loadData();
+      updateVersionLabels();
+      setDefaultDate();
+      setTripType('Tjänst');
+      renderFavorites();
+      populateYearSelect();
+      renderAll();
+      restoreActiveTripState();
+
+      const form = document.getElementById('trip-form');
+      if (form) {
+        form.addEventListener('submit', handleFormSubmit);
+      }
+    });
+
+    function updateVersionLabels() {
+      document.querySelectorAll('.app-version-label').forEach(el => {
+        el.textContent = APP_VERSION;
+      });
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getNowTimeHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function setDefaultDate() {
+      const dateInput = document.getElementById('edit-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getTodayISO();
+      }
+      const monthInput = document.getElementById('export-month');
+      if (monthInput && !monthInput.value) {
+        monthInput.value = getTodayISO().slice(0, 7);
+      }
+    }
+
+    // ==================== LAGRING ====================
+    function loadData() {
+      try {
+        const rawTrips = localStorage.getItem(STORAGE_KEY);
+        trips = rawTrips ? JSON.parse(rawTrips) : [];
+        if (!Array.isArray(trips)) trips = [];
+      } catch (e) {
+        trips = [];
+      }
+
+      try {
+        const rawFavPlaces = localStorage.getItem(FAVORITES_KEY);
+        favoritePlaces = rawFavPlaces ? JSON.parse(rawFavPlaces) : [];
+        if (!Array.isArray(favoritePlaces)) favoritePlaces = [];
+      } catch (e) {
+        favoritePlaces = [];
+      }
+
+      try {
+        const rawFavPurposes = localStorage.getItem(PURPOSE_FAVORITES_KEY);
+        favoritePurposes = rawFavPurposes ? JSON.parse(rawFavPurposes) : [];
+        if (!Array.isArray(favoritePurposes)) favoritePurposes = [];
+      } catch (e) {
+        favoritePurposes = [];
+      }
+
+      const savedRegNr = localStorage.getItem(REG_NR_KEY) || '';
+      const regInput = document.getElementById('reg-nr-input');
+      if (regInput) regInput.value = savedRegNr;
+      updateHeaderRegNr(savedRegNr);
+    }
+
+    function saveTrips() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+      } catch (e) {
+        showToast('Kunde inte spara lokalt i webbläsaren.', 'error');
+      }
+    }
+
+    function saveFavoritePlaces() {
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoritePlaces));
+      } catch (e) {}
+    }
+
+    function saveFavoritePurposes() {
+      try {
+        localStorage.setItem(PURPOSE_FAVORITES_KEY, JSON.stringify(favoritePurposes));
+      } catch (e) {}
+    }
+
+    function saveRegNr(val) {
+      const clean = (val || '').toUpperCase().trim();
+      localStorage.setItem(REG_NR_KEY, clean);
+      updateHeaderRegNr(clean);
+    }
+
+    function updateHeaderRegNr(regNr) {
+      const badge = document.getElementById('header-reg-nr');
+      if (!badge) return;
+      if (regNr) {
+        badge.textContent = regNr;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ==================== FLIKAR & MODALER ====================
+    function switchTab(tab) {
+      const regView = document.getElementById('view-register');
+      const expView = document.getElementById('view-export');
+      const regBtn = document.getElementById('tab-register');
+      const expBtn = document.getElementById('tab-export');
+
+      const activeClasses = ['bg-accent', 'bg-accent-grad', 'text-white', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-600', 'dark:text-slate-300', 'hover:text-slate-900', 'dark:hover:text-white'];
+
+      if (tab === 'register') {
+        regView.classList.remove('hidden');
+        expView.classList.add('hidden');
+        regBtn.classList.add(...activeClasses);
+        regBtn.classList.remove(...inactiveClasses);
+        expBtn.classList.remove(...activeClasses);
+        expBtn.classList.add(...inactiveClasses);
+      } else {
+        regView.classList.add('hidden');
+        expView.classList.remove('hidden');
+        expBtn.classList.add(...activeClasses);
+        expBtn.classList.remove(...inactiveClasses);
+        regBtn.classList.remove(...activeClasses);
+        regBtn.classList.add(...inactiveClasses);
+        renderAll();
+      }
+    }
+
+    function toggleSettingsModal(show) {
+      const modal = document.getElementById('settings-modal');
+      if (!modal) return;
+      modal.classList.toggle('hidden', !show);
+    }
+
+    function toggleFavoritesModal(show) {
+      const modal = document.getElementById('favorites-modal');
+      if (!modal) return;
+      modal.classList.toggle('hidden', !show);
+      if (show) renderManageFavorites();
+    }
+
+    // ==================== UTSEENDE & TEMAN ====================
+    function applySavedAppearance() {
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+
+      const savedAccent = localStorage.getItem(ACCENT_KEY);
+      if (savedAccent) {
+        try {
+          const parsed = JSON.parse(savedAccent);
+          setAccentColor(parsed.main, parsed.hover, parsed.soft, false);
+        } catch (e) {}
+      }
+
+      const savedBg = localStorage.getItem(BG_TONE_KEY) || 'slate';
+      setBgTone(savedBg, false);
+
+      const savedFont = localStorage.getItem(FONT_KEY);
+      if (savedFont) {
+        setAppFont(savedFont, false);
+        const fontSelect = document.getElementById('font-select');
+        if (fontSelect) fontSelect.value = savedFont;
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      const currentBg = localStorage.getItem(BG_TONE_KEY) || 'slate';
+      setBgTone(currentBg, false);
+    }
+
+    function setAccentColor(main, hover, soft, persist = true) {
+      const root = document.documentElement;
+      root.style.setProperty('--accent', main);
+      root.style.setProperty('--accent-hover', hover);
+      root.style.setProperty('--accent-soft', soft);
+      root.style.setProperty('--accent-grad', `linear-gradient(135deg, ${main} 0%, ${hover} 100%)`);
+
+      document.querySelectorAll('.color-dot').forEach(btn => {
+        const isMatch = btn.dataset.color === main;
+        btn.classList.toggle('border-accent', isMatch);
+        btn.classList.toggle('ring-2', isMatch);
+        btn.classList.toggle('ring-accent/30', isMatch);
+      });
+
+      if (persist) {
+        localStorage.setItem(ACCENT_KEY, JSON.stringify({ main, hover, soft }));
+      }
+    }
+
+    function setBgTone(tone, persist = true) {
+      const root = document.documentElement;
+      const isDark = root.classList.contains('dark');
+
+      const palettes = {
+        slate: isDark ? {
+          page: '#182232',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #24334a 0%, #182232 55%, #111824 100%)',
+          card: '#232f42',
+          cardGrad: 'linear-gradient(160deg, #28364c 0%, #1d2738 100%)',
+          nav: 'rgba(26, 36, 52, 0.90)',
+          input: '#161f2e',
+          borderCard: '#334155',
+          borderInput: '#4b5b76'
+        } : {
+          page: '#f1f5f9',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #e2e8f0 0%, #f1f5f9 55%, #e2e8f0 100%)',
+          card: '#ffffff',
+          cardGrad: 'linear-gradient(160deg, #ffffff 0%, #f8fafc 100%)',
+          nav: 'rgba(255, 255, 255, 0.90)',
+          input: '#f8fafc',
+          borderCard: '#e2e8f0',
+          borderInput: '#cbd5e1'
+        },
+        midnight: isDark ? {
+          page: '#070a10',
+          pageGrad: 'radial-gradient(circle at 20% 0%, #111827 0%, #070a10 60%, #030508 100%)',
+          card: '#0f1522',
+          cardGrad: 'linear-gradient(160deg, #141c2e 0%, #0b0f19 100%)',
+          nav: 'rgba(10, 14, 23, 0.92)',
+          input: '#060911',
+          borderCard: '#1e293b',
+          borderInput: '#334155'
+        } : {
+          page: '#e5e9f0',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #d8dee9 0%, #e5e9f0 60%, #d8dee9 100%)',
+          card: '#f8fafc',
+          cardGrad: 'linear-gradient(160deg, #ffffff 0%, #eceff4 100%)',
+          nav: 'rgba(248, 250, 252, 0.92)',
+          input: '#edf1f7',
+          borderCard: '#cbd5e1',
+          borderInput: '#94a3b8'
+        },
+        warm: isDark ? {
+          page: '#211915',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #362821 0%, #211915 55%, #16100d 100%)',
+          card: '#2d221c',
+          cardGrad: 'linear-gradient(160deg, #382a23 0%, #251c17 100%)',
+          nav: 'rgba(33, 25, 21, 0.92)',
+          input: '#1c1511',
+          borderCard: '#4a382f',
+          borderInput: '#695044'
+        } : {
+          page: '#f7f2eb',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #efe5d8 0%, #f7f2eb 55%, #ede2d3 100%)',
+          card: '#fffdf9',
+          cardGrad: 'linear-gradient(160deg, #ffffff 0%, #faf4eb 100%)',
+          nav: 'rgba(255, 253, 249, 0.92)',
+          input: '#f5ede2',
+          borderCard: '#e6d8c5',
+          borderInput: '#cbb89e'
+        },
+        forest: isDark ? {
+          page: '#10241e',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #19382f 0%, #10241e 55%, #0a1713 100%)',
+          card: '#163129',
+          cardGrad: 'linear-gradient(160deg, #1d3f35 0%, #122821 100%)',
+          nav: 'rgba(16, 36, 30, 0.92)',
+          input: '#0d1d18',
+          borderCard: '#284f43',
+          borderInput: '#3b6e5e'
+        } : {
+          page: '#ecf5f1',
+          pageGrad: 'radial-gradient(circle at 15% 0%, #dcece5 0%, #ecf5f1 55%, #dcece5 100%)',
+          card: '#f9fcfa',
+          cardGrad: 'linear-gradient(160deg, #ffffff 0%, #f0f8f4 100%)',
+          nav: 'rgba(249, 252, 250, 0.92)',
+          input: '#e6f2ec',
+          borderCard: '#c6dfd3',
+          borderInput: '#9ec4b2'
+        }
+      };
+
+      const p = palettes[tone] || palettes.slate;
+      root.style.setProperty('--bg-page', p.page);
+      root.style.setProperty('--bg-page-grad', p.pageGrad);
+      root.style.setProperty('--bg-card', p.card);
+      root.style.setProperty('--bg-card-grad', p.cardGrad);
+      root.style.setProperty('--bg-nav', p.nav);
+      root.style.setProperty('--bg-input', p.input);
+      root.style.setProperty('--border-card', p.borderCard);
+      root.style.setProperty('--border-input', p.borderInput);
+
+      document.querySelectorAll('.bg-dot').forEach(btn => {
+        const isMatch = btn.dataset.bg === tone;
+        btn.classList.toggle('border-accent', isMatch);
+        btn.classList.toggle('ring-2', isMatch);
+        btn.classList.toggle('ring-accent/30', isMatch);
+      });
+
+      if (persist) {
+        localStorage.setItem(BG_TONE_KEY, tone);
+      }
+    }
+
+    function setAppFont(fontVal, persist = true) {
+      document.documentElement.style.setProperty('--app-font', fontVal);
+      if (persist) {
+        localStorage.setItem(FONT_KEY, fontVal);
+      }
+    }
+
+    // ==================== RESFORMULÄR & TYP ====================
+    function setTripType(type) {
+      const typeInput = document.getElementById('type');
+      const btnWork = document.getElementById('btn-type-work');
+      const btnPrivate = document.getElementById('btn-type-private');
+      const addrWrapper = document.getElementById('address-fields-wrapper');
+      const purposeWrapper = document.getElementById('purpose-wrapper');
+
+      if (typeInput) typeInput.value = type;
+
+      if (type === 'Tjänst') {
+        btnWork.setAttribute('aria-pressed', 'true');
+        btnPrivate.setAttribute('aria-pressed', 'false');
+        btnWork.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-accent bg-accent bg-accent-grad text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
+        btnPrivate.className = 'theme-input py-3 px-3 rounded-xl text-sm font-bold border-2 border-slate-300 dark:border-[#4b5b76] bg-slate-50 dark:bg-[#161f2e] text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+        if (addrWrapper) addrWrapper.classList.remove('hidden');
+        if (purposeWrapper) purposeWrapper.classList.remove('hidden');
+      } else {
+        btnWork.setAttribute('aria-pressed', 'false');
+        btnPrivate.setAttribute('aria-pressed', 'true');
+        btnWork.className = 'theme-input py-3 px-3 rounded-xl text-sm font-bold border-2 border-slate-300 dark:border-[#4b5b76] bg-slate-50 dark:bg-[#161f2e] text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+        btnPrivate.className = 'py-3 px-3 rounded-xl text-sm font-bold border-2 border-amber-500 bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5';
+        if (addrWrapper) addrWrapper.classList.add('hidden');
+        if (purposeWrapper) purposeWrapper.classList.add('hidden');
+      }
+    }
+
+    // Ord upp till 3 bokstäver -> VERSALER, 4+ bokstäver -> Stor begynnelsebokstav
+    function formatAddressText(str) {
+      return str.replace(/[A-Za-zÅÄÖåäö]+/g, word => {
+        if (word.length <= 3) {
+          return word.toUpperCase();
+        }
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      });
+    }
+
+    function toUppercaseInput(inputEl) {
+      if (!inputEl) return;
+      const start = inputEl.selectionStart;
+      const end = inputEl.selectionEnd;
+      const formatted = formatAddressText(inputEl.value);
+      if (inputEl.value !== formatted) {
+        inputEl.value = formatted;
+        if (typeof start === 'number' && typeof end === 'number') {
+          inputEl.setSelectionRange(start, end);
+        }
+      }
+    }
+
+    // ==================== MÄTARSTÄLLNING & AUTO-IFILLNAD ====================
+    function syncOdoEndPrefix(forceUpdate = false) {
+      const startEl = document.getElementById('odo-start');
+      const endEl = document.getElementById('odo-end');
+      if (!startEl || !endEl) return;
+
+      const startVal = (startEl.value || '').trim();
+      const endVal = (endEl.value || '').trim();
+
+      if (startVal.length >= 2) {
+        const prefix = startVal.slice(0, 2);
+        if (!endVal || (forceUpdate && endVal.length <= 2)) {
+          endEl.value = prefix;
+        }
+      } else if (forceUpdate && endVal.length <= 2) {
+        endEl.value = '';
+      }
+    }
+
+    function handleOdoStartInput() {
+      syncOdoEndPrefix(true);
+      updateLiveDistance();
+    }
+
+    function handleOdoEndFocus() {
+      const startEl = document.getElementById('odo-start');
+      const endEl = document.getElementById('odo-end');
+      if (!startEl || !endEl) return;
+      const startVal = (startEl.value || '').trim();
+      if (!endEl.value && startVal.length >= 2) {
+        endEl.value = startVal.slice(0, 2);
+      }
+      setTimeout(() => {
+        const len = endEl.value.length;
+        try { endEl.setSelectionRange(len, len); } catch (e) {}
+      }, 0);
+    }
+
+    function updateLiveDistance() {
+      const start = parseFloat(document.getElementById('odo-start').value);
+      const end = parseFloat(document.getElementById('odo-end').value);
+      const badge = document.getElementById('live-distance');
+      if (!badge) return;
+
+      if (!isNaN(start) && !isNaN(end) && end >= start) {
+        badge.textContent = `Sträcka: ${Math.round(end - start)} km`;
+      } else {
+        badge.textContent = 'Sträcka: 0 km';
+      }
+    }
+
+    function prefillLatestOdoStart() {
+      if (editingId || trips.length === 0) return;
+      const sorted = [...trips].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.odoEnd || 0) - (a.odoEnd || 0);
+      });
+      const latest = sorted[0];
+      if (latest && latest.odoEnd) {
+        const startEl = document.getElementById('odo-start');
+        if (startEl && !startEl.value) {
+          startEl.value = latest.odoEnd;
+          syncOdoEndPrefix(true);
+          updateLiveDistance();
+        }
+      }
+    }
+
+    // ==================== AKTIV RESA & TIDTAGNING ====================
+    function restoreActiveTripState() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_TRIP_KEY);
+        activeTrip = raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        activeTrip = null;
+      }
+
+      if (activeTrip && !editingId) {
+        if (activeTrip.date) document.getElementById('edit-date').value = activeTrip.date;
+        if (activeTrip.type) setTripType(activeTrip.type);
+        if (activeTrip.odoStart) {
+          document.getElementById('odo-start').value = activeTrip.odoStart;
+          syncOdoEndPrefix(true);
+        }
+        if (activeTrip.startAddr) document.getElementById('start-addr').value = activeTrip.startAddr;
+        if (activeTrip.viaAddr) document.getElementById('via-addr').value = activeTrip.viaAddr;
+        if (activeTrip.endAddr) document.getElementById('end-addr').value = activeTrip.endAddr;
+        if (activeTrip.purpose) document.getElementById('purpose').value = activeTrip.purpose;
+      } else if (!editingId) {
+        prefillLatestOdoStart();
+      }
+
+      updateActiveTripUI();
+    }
+
+    function saveActiveTripState() {
+      try {
+        if (activeTrip) {
+          localStorage.setItem(ACTIVE_TRIP_KEY, JSON.stringify(activeTrip));
+        } else {
+          localStorage.removeItem(ACTIVE_TRIP_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function updateActiveTripUI() {
+      const statusEl = document.getElementById('trip-timer-status');
+      const subEl = document.getElementById('trip-timer-sub');
+      const dotEl = document.getElementById('trip-timer-dot');
+      const resetBtn = document.getElementById('reset-trip-timer-btn');
+      const submitBtn = document.getElementById('submit-btn');
+      const bannerEl = document.getElementById('active-trip-banner');
+
+      if (activeTimerInterval) {
+        clearInterval(activeTimerInterval);
+        activeTimerInterval = null;
+      }
+
+      if (editingId) {
+        bannerEl.classList.add('hidden');
+        submitBtn.textContent = 'Spara ändringar';
+        return;
+      }
+
+      bannerEl.classList.remove('hidden');
+
+      if (activeTrip) {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
+        resetBtn.classList.remove('hidden');
+        submitBtn.textContent = 'Avsluta & spara resa';
+
+        const updateElapsed = () => {
+          if (!activeTrip) return;
+          const elapsedMs = Math.max(0, Date.now() - activeTrip.startedAtMs);
+          const mins = Math.floor(elapsedMs / 60000);
+          const hrs = Math.floor(mins / 60);
+          const remMins = mins % 60;
+          const durText = hrs > 0 ? `${hrs} h ${remMins} min` : `${mins} min`;
+          statusEl.textContent = `Pågående resa • Startad kl ${activeTrip.startTime}`;
+          subEl.textContent = `Restid: ${durText} – fyll i slutmätare och spara`;
+        };
+        updateElapsed();
+        activeTimerInterval = setInterval(updateElapsed, 15000);
+      } else {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+        statusEl.textContent = 'Ingen pågående resa';
+        subEl.textContent = 'Tryck på Starta resa längst ner för starttid';
+        resetBtn.classList.add('hidden');
+        submitBtn.textContent = 'Starta resa';
+      }
+    }
+
+    function resetActiveTrip(showFeedback = false) {
+      activeTrip = null;
+      saveActiveTripState();
+      updateActiveTripUI();
+      if (showFeedback) {
+        showFormToast('Pågående resa avbruten.', 'info');
+      }
+    }
+
+    // ==================== SPARA / STARTA / REDIGERA RESA ====================
+    function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const type = document.getElementById('type').value || 'Tjänst';
+      const date = document.getElementById('edit-date').value || getTodayISO();
+      const odoStartRaw = document.getElementById('odo-start').value.trim();
+      const odoEndRaw = document.getElementById('odo-end').value.trim();
+      const startAddr = formatAddressText(document.getElementById('start-addr').value.trim());
+      const viaAddr = formatAddressText(document.getElementById('via-addr').value.trim());
+      const endAddr = formatAddressText(document.getElementById('end-addr').value.trim());
+      const purpose = document.getElementById('purpose').value.trim();
+
+      const odoStart = parseFloat(odoStartRaw);
+      const odoEnd = parseFloat(odoEndRaw);
+
+      // Steg 1: Om ingen resa pågår och vi inte redigerar -> Starta resa
+      if (!editingId && !activeTrip) {
+        if (isNaN(odoStart) || odoStart < 0) {
+          showFormToast('Fyll i mätarställning Start (km) innan du startar resan.', 'error');
+          document.getElementById('odo-start').focus();
+          return;
+        }
+
+        // Om användaren redan fyllt i både Start och Slut direkt, spara resan direkt!
+        if (!isNaN(odoEnd) && odoEnd > odoStart && odoEndRaw.length > 2) {
+          const nowTime = getNowTimeHHMM();
+          const newTrip = {
+            id: Date.now().toString(),
+            date,
+            type,
+            startTime: nowTime,
+            endTime: nowTime,
+            odoStart,
+            odoEnd,
+            distance: Math.round(odoEnd - odoStart),
+            startAddr: type === 'Tjänst' ? startAddr : '',
+            viaAddr: type === 'Tjänst' ? viaAddr : '',
+            endAddr: type === 'Tjänst' ? endAddr : '',
+            purpose: type === 'Tjänst' ? purpose : 'Privatresa'
+          };
+          trips.unshift(newTrip);
+          saveTrips();
+          clearFormAfterSave(odoEnd);
+          renderAll();
+          showFormToast(`Resa sparad (${newTrip.distance} km)!`, 'success');
+          return;
+        }
+
+        activeTrip = {
+          date,
+          type,
+          startTime: getNowTimeHHMM(),
+          startedAtMs: Date.now(),
+          odoStart,
+          startAddr,
+          viaAddr,
+          endAddr,
+          purpose
+        };
+        saveActiveTripState();
+        syncOdoEndPrefix(true);
+        updateActiveTripUI();
+        showFormToast(`Resa startad kl ${activeTrip.startTime}.`, 'success');
+        return;
+      }
+
+      // Steg 2: Avsluta aktiv resa eller spara redigerad resa
+      if (isNaN(odoStart) || odoStart < 0) {
+        showFormToast('Ange en giltig startmätarställning.', 'error');
+        document.getElementById('odo-start').focus();
+        return;
+      }
+
+      if (isNaN(odoEnd) || odoEnd < odoStart) {
+        showFormToast('Slutmätarställningen måste vara lika med eller högre än start.', 'error');
+        document.getElementById('odo-end').focus();
+        return;
+      }
+
+      const distance = Math.round(odoEnd - odoStart);
+
+      if (editingId) {
+        const idx = trips.findIndex(t => t.id === editingId);
+        if (idx !== -1) {
+          const startTime = document.getElementById('start-time').value || trips[idx].startTime || '';
+          const endTime = document.getElementById('end-time').value || trips[idx].endTime || '';
+          trips[idx] = {
+            ...trips[idx],
+            date,
+            type,
+            startTime,
+            endTime,
+            odoStart,
+            odoEnd,
+            distance,
+            startAddr: type === 'Tjänst' ? startAddr : '',
+            viaAddr: type === 'Tjänst' ? viaAddr : '',
+            endAddr: type === 'Tjänst' ? endAddr : '',
+            purpose: type === 'Tjänst' ? purpose : 'Privatresa'
+          };
+          saveTrips();
+          cancelEdit();
+          renderAll();
+          showFormToast('Ändringarna har sparats!', 'success');
+        }
+        return;
+      }
+
+      // Avsluta pågående resa
+      const finishedTrip = {
+        id: Date.now().toString(),
+        date: date || activeTrip.date || getTodayISO(),
+        type,
+        startTime: activeTrip.startTime || getNowTimeHHMM(),
+        endTime: getNowTimeHHMM(),
+        odoStart,
+        odoEnd,
+        distance,
+        startAddr: type === 'Tjänst' ? startAddr : '',
+        viaAddr: type === 'Tjänst' ? viaAddr : '',
+        endAddr: type === 'Tjänst' ? endAddr : '',
+        purpose: type === 'Tjänst' ? purpose : 'Privatresa'
+      };
+
+      trips.unshift(finishedTrip);
+      saveTrips();
+      activeTrip = null;
+      saveActiveTripState();
+      clearFormAfterSave(odoEnd);
+      updateActiveTripUI();
+      renderAll();
+      showFormToast(`Resa sparad (${distance} km)!`, 'success');
+    }
+
+    function clearFormAfterSave(nextOdoStart) {
+      document.getElementById('edit-date').value = getTodayISO();
+      document.getElementById('odo-start').value = nextOdoStart || '';
+      document.getElementById('odo-end').value = '';
+      document.getElementById('start-addr').value = '';
+      document.getElementById('via-addr').value = '';
+      document.getElementById('end-addr').value = '';
+      document.getElementById('purpose').value = '';
+      syncOdoEndPrefix(true);
+      updateLiveDistance();
+    }
+
+    function editTrip(id) {
+      const trip = trips.find(t => t.id === id);
+      if (!trip) return;
+
+      editingId = id;
+      switchTab('register');
+
+      document.getElementById('form-title').textContent = 'Redigera resa';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('edit-time-wrapper').classList.remove('hidden');
+
+      setTripType(trip.type || 'Tjänst');
+      document.getElementById('edit-date').value = trip.date || getTodayISO();
+      document.getElementById('start-time').value = trip.startTime || '';
+      document.getElementById('end-time').value = trip.endTime || '';
+      document.getElementById('odo-start').value = trip.odoStart ?? '';
+      document.getElementById('odo-end').value = trip.odoEnd ?? '';
+      document.getElementById('start-addr').value = trip.startAddr || '';
+      document.getElementById('via-addr').value = trip.viaAddr || '';
+      document.getElementById('end-addr').value = trip.endAddr || '';
+      document.getElementById('purpose').value = trip.type === 'Privat' ? '' : (trip.purpose || '');
+
+      updateLiveDistance();
+      updateActiveTripUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('form-title').textContent = 'Registrera resa';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      document.getElementById('edit-time-wrapper').classList.add('hidden');
+      document.getElementById('edit-date').value = getTodayISO();
+      document.getElementById('odo-start').value = '';
+      document.getElementById('odo-end').value = '';
+      document.getElementById('start-addr').value = '';
+      document.getElementById('via-addr').value = '';
+      document.getElementById('end-addr').value = '';
+      document.getElementById('purpose').value = '';
+      setTripType('Tjänst');
+      restoreActiveTripState();
+      updateLiveDistance();
+    }
+
+    // ==================== TA BORT RESA ====================
+    function requestDeleteTrip(id) {
+      const trip = trips.find(t => t.id === id);
+      if (!trip) return;
+      pendingDeleteId = id;
+      const desc = document.getElementById('delete-modal-desc');
+      const route = trip.type === 'Privat'
+        ? 'Privatresa'
+        : `${trip.startAddr || 'Start'} → ${trip.endAddr || 'Slut'}`;
+      desc.textContent = `Vill du ta bort ${route} (${trip.date}, ${trip.distance} km)?`;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('delete-modal').classList.add('hidden');
+    }
+
+    function confirmDeleteTrip() {
+      if (!pendingDeleteId) return;
+      trips = trips.filter(t => t.id !== pendingDeleteId);
+      saveTrips();
+      closeDeleteModal();
+      renderAll();
+      showToast('Resan har tagits bort.', 'info');
+    }
+
+    // ==================== FAVORITER ====================
+    function renderFavorites() {
+      const placesDatalist = document.getElementById('fav-places-datalist');
+      const purposesDatalist = document.getElementById('fav-purposes-datalist');
+
+      if (placesDatalist) {
+        placesDatalist.innerHTML = favoritePlaces
+          .map(p => `<option value="${escapeHtml(p)}"></option>`)
+          .join('');
+      }
+
+      if (purposesDatalist) {
+        purposesDatalist.innerHTML = favoritePurposes
+          .map(p => `<option value="${escapeHtml(p)}"></option>`)
+          .join('');
+      }
+    }
+
+    function saveFavoriteFromInput(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const val = formatAddressText(input.value.trim());
+      if (!val) {
+        showFormToast('Skriv in en ort eller adress först för att spara.', 'error');
+        return;
+      }
+      input.value = val;
+      if (!favoritePlaces.some(p => p.toLowerCase() === val.toLowerCase())) {
+        favoritePlaces.unshift(val);
+        saveFavoritePlaces();
+        renderFavorites();
+        showFormToast(`"${val}" sparad i favoriter!`, 'success');
+      } else {
+        showFormToast(`"${val}" finns redan i favoriter.`, 'info');
+      }
+    }
+
+    function savePurposeFavorite() {
+      const input = document.getElementById('purpose');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        showFormToast('Skriv in ett ändamål först för att spara.', 'error');
+        return;
+      }
+      if (!favoritePurposes.some(p => p.toLowerCase() === val.toLowerCase())) {
+        favoritePurposes.unshift(val);
+        saveFavoritePurposes();
+        renderFavorites();
+        showFormToast(`"${val}" sparat i favoriter!`, 'success');
+      } else {
+        showFormToast(`"${val}" finns redan i favoriter.`, 'info');
+      }
+    }
+
+    function openFavQuickPicker(targetInputId, type) {
+      currentPickerTargetId = targetInputId;
+      currentPickerType = type;
+
+      const titleEl = document.getElementById('fav-picker-title');
+      const searchEl = document.getElementById('fav-picker-search');
+      if (titleEl) {
+        titleEl.textContent = type === 'place' ? 'Välj favorit-ort' : 'Välj favorit-ändamål';
+      }
+      if (searchEl) {
+        searchEl.value = '';
+      }
+
+      renderFavQuickPickerList();
+      document.getElementById('fav-picker-modal').classList.remove('hidden');
+      setTimeout(() => { if (searchEl) searchEl.focus(); }, 50);
+    }
+
+    function closeFavQuickPicker() {
+      document.getElementById('fav-picker-modal').classList.add('hidden');
+      currentPickerTargetId = null;
+    }
+
+    function renderFavQuickPickerList() {
+      const listEl = document.getElementById('fav-picker-list');
+      const searchEl = document.getElementById('fav-picker-search');
+      if (!listEl) return;
+
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const source = currentPickerType === 'place' ? favoritePlaces : favoritePurposes;
+      const filtered = query
+        ? source.filter(item => item.toLowerCase().includes(query))
+        : source;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-6 px-3 text-xs text-slate-500 dark:text-slate-400">
+            ${source.length === 0
+              ? 'Inga favoriter sparade ännu. Skriv i fältet och tryck på spara-ikonen, eller lägg till under Favoriter.'
+              : 'Inga favoriter matchade din sökning.'}
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <button type="button" onclick="selectQuickFavorite(${JSON.stringify(item).replace(/"/g, '&quot;')})"
+          class="theme-input w-full text-left px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#161f2e] border border-slate-200 dark:border-[#3e4c63] hover:border-accent text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer flex items-center justify-between gap-2">
+          <span class="truncate">${escapeHtml(item)}</span>
+          <span class="text-accent text-[11px] shrink-0">Välj</span>
+        </button>
+      `).join('');
+    }
+
+    function selectQuickFavorite(val) {
+      if (currentPickerTargetId) {
+        const target = document.getElementById(currentPickerTargetId);
+        if (target) {
+          target.value = val;
+        }
+      }
+      closeFavQuickPicker();
+    }
+
+    function renderManageFavorites() {
+      const placesContainer = document.getElementById('manage-fav-places');
+      const purposesContainer = document.getElementById('manage-fav-purposes');
+
+      if (placesContainer) {
+        if (favoritePlaces.length === 0) {
+          placesContainer.innerHTML = '<p class="text-[11px] text-slate-400 dark:text-slate-500 py-1">Inga favorit-orter sparade.</p>';
+        } else {
+          placesContainer.innerHTML = favoritePlaces.map((place, idx) => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#161f2e] border border-slate-200 dark:border-[#3e4c63] text-xs">
+              <span class="truncate font-medium text-slate-800 dark:text-slate-200">${escapeHtml(place)}</span>
+              <button type="button" onclick="removeFavoritePlace(${idx})" aria-label="Ta bort"
+                class="text-slate-400 hover:text-red-500 px-1.5 py-0.5 rounded cursor-pointer shrink-0">✕</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (purposesContainer) {
+        if (favoritePurposes.length === 0) {
+          purposesContainer.innerHTML = '<p class="text-[11px] text-slate-400 dark:text-slate-500 py-1">Inga favorit-ändamål sparade.</p>';
+        } else {
+          purposesContainer.innerHTML = favoritePurposes.map((purpose, idx) => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#161f2e] border border-slate-200 dark:border-[#3e4c63] text-xs">
+              <span class="truncate font-medium text-slate-800 dark:text-slate-200">${escapeHtml(purpose)}</span>
+              <button type="button" onclick="removeFavoritePurpose(${idx})" aria-label="Ta bort"
+                class="text-slate-400 hover:text-red-500 px-1.5 py-0.5 rounded cursor-pointer shrink-0">✕</button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function addFavoritePlaceFromModal() {
+      const input = document.getElementById('new-fav-place-input');
+      if (!input) return;
+      const val = formatAddressText(input.value.trim());
+      if (!val) return;
+      if (!favoritePlaces.some(p => p.toLowerCase() === val.toLowerCase())) {
+        favoritePlaces.unshift(val);
+        saveFavoritePlaces();
+        renderFavorites();
+        renderManageFavorites();
+      }
+      input.value = '';
+    }
+
+    function addFavoritePurposeFromModal() {
+      const input = document.getElementById('new-fav-purpose-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      if (!favoritePurposes.some(p => p.toLowerCase() === val.toLowerCase())) {
+        favoritePurposes.unshift(val);
+        saveFavoritePurposes();
+        renderFavorites();
+        renderManageFavorites();
+      }
+      input.value = '';
+    }
+
+    function removeFavoritePlace(index) {
+      favoritePlaces.splice(index, 1);
+      saveFavoritePlaces();
+      renderFavorites();
+      renderManageFavorites();
+    }
+
+    function removeFavoritePurpose(index) {
+      favoritePurposes.splice(index, 1);
+      saveFavoritePurposes();
+      renderFavorites();
+      renderManageFavorites();
+    }
+
+    // ==================== ÖVERSIKT, DIAGRAM & LISTA ====================
+    function renderAll() {
+      renderStats();
+      populateYearSelect();
+      renderMonthlyOverview();
+      renderTripsList();
+    }
+
+    function renderStats() {
+      let total = 0;
+      let work = 0;
+      let priv = 0;
+
+      trips.forEach(t => {
+        const d = Number(t.distance) || 0;
+        total += d;
+        if (t.type === 'Privat') priv += d;
+        else work += d;
+      });
+
+      document.getElementById('stat-total').textContent = `${total.toLocaleString('sv-SE')} km`;
+      document.getElementById('stat-work').textContent = `${work.toLocaleString('sv-SE')} km`;
+      document.getElementById('stat-private').textContent = `${priv.toLocaleString('sv-SE')} km`;
+    }
+
+    function populateYearSelect() {
+      const select = document.getElementById('chart-year-select');
+      if (!select) return;
+
+      const currentYear = new Date().getFullYear().toString();
+      const yearsSet = new Set([currentYear]);
+      trips.forEach(t => {
+        if (t.date && t.date.length >= 4) yearsSet.add(t.date.slice(0, 4));
+      });
+
+      const years = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+      const prevSelected = select.value || currentYear;
+
+      select.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      select.value = yearsSet.has(prevSelected) ? prevSelected : years[0];
+    }
+
+    function renderMonthlyOverview() {
+      const yearSelect = document.getElementById('chart-year-select');
+      const chartContainer = document.getElementById('yearly-chart-container');
+      const tableContainer = document.getElementById('monthly-table-container');
+      const infoEl = document.getElementById('chart-selected-info');
+      if (!yearSelect || !chartContainer || !tableContainer) return;
+
+      const selectedYear = yearSelect.value || new Date().getFullYear().toString();
+
+      const monthly = Array.from({ length: 12 }, (_, idx) => ({
+        monthIndex: idx,
+        monthKey: `${selectedYear}-${String(idx + 1).padStart(2, '0')}`,
+        work: 0,
+        priv: 0,
+        total: 0
+      }));
+
+      trips.forEach(t => {
+        if (!t.date || !t.date.startsWith(selectedYear)) return;
+        const m = parseInt(t.date.slice(5, 7), 10) - 1;
+        if (m >= 0 && m < 12) {
+          const d = Number(t.distance) || 0;
+          if (t.type === 'Privat') monthly[m].priv += d;
+          else monthly[m].work += d;
+          monthly[m].total += d;
+        }
+      });
+
+      const maxVal = Math.max(10, ...monthly.map(m => m.total));
+
+      chartContainer.innerHTML = `
+        <div class="grid grid-cols-12 gap-1 sm:gap-2 items-end h-32 px-1">
+          ${monthly.map(m => {
+            const workH = Math.round((m.work / maxVal) * 100);
+            const privH = Math.round((m.priv / maxVal) * 100);
+            const isSelected = selectedChartMonth === m.monthKey;
+            return `
+              <button type="button" onclick="selectChartMonth('${m.monthKey}')"
+                title="${MONTH_NAMES_FULL[m.monthIndex]}: ${m.total} km (Tjänst: ${m.work} km, Privat: ${m.priv} km)"
+                class="flex flex-col items-center h-full justify-end gap-1 group cursor-pointer focus:outline-none">
+                <div class="w-full max-w-[22px] h-24 bg-slate-100 dark:bg-[#161f2e] rounded-md flex flex-col justify-end overflow-hidden border ${isSelected ? 'border-accent ring-2 ring-accent/30' : 'border-transparent group-hover:border-slate-300 dark:group-hover:border-slate-600'} transition-all">
+                  <div style="height: ${privH}%" class="w-full bg-amber-400 transition-all"></div>
+                  <div style="height: ${workH}%" class="w-full bg-accent transition-all"></div>
+                </div>
+                <span class="text-[10px] font-semibold ${isSelected ? 'text-accent font-bold' : 'text-slate-500 dark:text-slate-400'}">${MONTH_NAMES_SHORT[m.monthIndex]}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      if (selectedChartMonth && selectedChartMonth.startsWith(selectedYear)) {
+        const found = monthly.find(m => m.monthKey === selectedChartMonth);
+        if (found) {
+          infoEl.textContent = `${MONTH_NAMES_FULL[found.monthIndex]}: ${found.total} km (${found.work} tjänst / ${found.priv} privat)`;
+        }
+      } else {
+        infoEl.textContent = '';
+      }
+
+      const activeMonths = monthly.filter(m => m.total > 0).reverse();
+      if (activeMonths.length === 0) {
+        tableContainer.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-2">Inga resor registrerade för ${selectedYear}.</p>`;
+      } else {
+        tableContainer.innerHTML = `
+          <div class="divide-y divide-slate-100 dark:divide-[#334155]">
+            ${activeMonths.map(m => `
+              <div onclick="selectChartMonth('${m.monthKey}')"
+                class="py-2 px-1.5 flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-[#1b2536] rounded-lg cursor-pointer transition-colors">
+                <span class="font-semibold text-slate-800 dark:text-slate-200">${MONTH_NAMES_FULL[m.monthIndex]}</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-accent font-semibold">${m.work} km tjänst</span>
+                  <span class="text-amber-500 font-semibold">${m.priv} km privat</span>
+                  <span class="font-bold text-slate-900 dark:text-white w-16 text-right">${m.total} km</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function selectChartMonth(monthKey) {
+      selectedChartMonth = selectedChartMonth === monthKey ? null : monthKey;
+      const scopeEl = document.getElementById('export-scope');
+      const monthEl = document.getElementById('export-month');
+      if (selectedChartMonth && scopeEl && monthEl) {
+        scopeEl.value = 'month';
+        monthEl.value = selectedChartMonth;
+        toggleMonthPicker();
+      }
+      renderMonthlyOverview();
+    }
+
+    function renderTripsList() {
+      const listEl = document.getElementById('trips-list');
+      const countEl = document.getElementById('trip-count');
+      if (!listEl || !countEl) return;
+
+      const sorted = [...trips].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.odoEnd || 0) - (a.odoEnd || 0);
+      });
+
+      countEl.textContent = `${sorted.length} st`;
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `
+          <div class="theme-card bg-white dark:bg-[#232f42] rounded-2xl p-6 border border-slate-200 dark:border-[#334155] text-center">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Inga resor registrerade ännu.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(trip => {
+        const isPrivate = trip.type === 'Privat';
+        const routeText = isPrivate
+          ? 'Privatresa'
+          : `${escapeHtml(trip.startAddr || 'Start')} ${trip.viaAddr ? `→ ${escapeHtml(trip.viaAddr)} ` : ''}→ ${escapeHtml(trip.endAddr || 'Slut')}`;
+        const timeText = (trip.startTime || trip.endTime)
+          ? ` • ${trip.startTime || ''}${trip.endTime ? `–${trip.endTime}` : ''}`
+          : '';
+
+        return `
+          <article class="theme-card bg-white dark:bg-[#232f42] rounded-2xl p-3.5 border border-slate-200 dark:border-[#334155] shadow-xs flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${isPrivate ? 'bg-amber-500/15 text-amber-500' : 'bg-accent-soft text-accent'}">
+                  ${isPrivate ? 'Privat' : 'Tjänst'}
+                </span>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(trip.date)}${escapeHtml(timeText)}</span>
+              </div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${routeText}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Mätare: ${trip.odoStart} → ${trip.odoEnd} km
+                ${!isPrivate && trip.purpose ? ` • ${escapeHtml(trip.purpose)}` : ''}
+              </p>
+            </div>
+
+            <div class="flex flex-col items-end gap-2 shrink-0">
+              <span class="text-sm font-extrabold ${isPrivate ? 'text-amber-500' : 'text-accent'}">${trip.distance} km</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="editTrip('${trip.id}')" title="Redigera resa"
+                  class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#293548] hover:border-accent border border-transparent text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer">
+                  Ändra
+                </button>
+                <button type="button" onclick="requestDeleteTrip('${trip.id}')" title="Ta bort resa"
+                  class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#293548] hover:text-red-500 text-slate-500 dark:text-slate-400 text-[11px] font-semibold transition-colors cursor-pointer">
+                  Ta bort
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== EXCEL EXPORT & IMPORT ====================
+    function toggleMonthPicker() {
+      const scope = document.getElementById('export-scope').value;
+      const wrapper = document.getElementById('export-month-wrapper');
+      if (!wrapper) return;
+      wrapper.classList.toggle('hidden', scope !== 'month');
+    }
+
+    function exportExcel() {
+      if (typeof XLSX === 'undefined') {
+        showExportToast('Excel-biblioteket kunde inte laddas. Kontrollera internetanslutningen.', 'error');
+        return;
+      }
+
+      const scope = document.getElementById('export-scope').value;
+      const selectedYear = document.getElementById('chart-year-select').value;
+      const selectedMonth = document.getElementById('export-month').value;
+      const regNr = localStorage.getItem(REG_NR_KEY) || '';
+
+      let filtered = [...trips];
+      let suffix = 'alla';
+
+      if (scope === 'year' && selectedYear) {
+        filtered = filtered.filter(t => t.date && t.date.startsWith(selectedYear));
+        suffix = selectedYear;
+      } else if (scope === 'month' && selectedMonth) {
+        filtered = filtered.filter(t => t.date && t.date.startsWith(selectedMonth));
+        suffix = selectedMonth;
+      }
+
+      if (filtered.length === 0) {
+        showExportToast('Inga resor att exportera för vald period.', 'error');
+        return;
+      }
+
+      filtered.sort((a, b) => a.date.localeCompare(b.date) || (a.odoStart || 0) - (b.odoStart || 0));
+
+      const rows = filtered.map(t => ({
+        'Datum': t.date || '',
+        'Typ': t.type || 'Tjänst',
+        'Starttid': t.startTime || '',
+        'Sluttid': t.endTime || '',
+        'Mätare Start (km)': Number(t.odoStart) || 0,
+        'Mätare Slut (km)': Number(t.odoEnd) || 0,
+        'Sträcka (km)': Number(t.distance) || 0,
+        'Startadress': t.startAddr || '',
+        'Via': t.viaAddr || '',
+        'Slutadress': t.endAddr || '',
+        'Ändamål': t.purpose || '',
+        'Reg-nr': regNr
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Körjournal');
+      XLSX.writeFile(wb, `Korjournal_${suffix}.xlsx`);
+      showExportToast(`Exporterade ${filtered.length} resor till Excel.`, 'success');
+    }
+
+    function triggerExcelImport() {
+      const input = document.getElementById('import-excel-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleExcelImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showExportToast('Excel-biblioteket kunde inte laddas.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet);
+
+          if (!rows || rows.length === 0) {
+            showExportToast('Filen innehöll inga rader att importera.', 'error');
+            return;
+          }
+
+          let importedCount = 0;
+          rows.forEach((row, idx) => {
+            const date = String(row['Datum'] || getTodayISO()).slice(0, 10);
+            const rawType = String(row['Typ'] || 'Tjänst').trim();
+            const type = rawType.toLowerCase().startsWith('priv') ? 'Privat' : 'Tjänst';
+            const odoStart = Number(row['Mätare Start (km)'] ?? row['Start (km)'] ?? 0);
+            const odoEnd = Number(row['Mätare Slut (km)'] ?? row['Slut (km)'] ?? 0);
+            const distance = Number(row['Sträcka (km)']) || Math.max(0, Math.round(odoEnd - odoStart));
+
+            if (odoEnd >= odoStart && (odoEnd > 0 || distance > 0)) {
+              trips.push({
+                id: `${Date.now()}_${idx}`,
+                date,
+                type,
+                startTime: String(row['Starttid'] || ''),
+                endTime: String(row['Sluttid'] || ''),
+                odoStart,
+                odoEnd,
+                distance,
+                startAddr: String(row['Startadress'] || ''),
+                viaAddr: String(row['Via'] || ''),
+                endAddr: String(row['Slutadress'] || ''),
+                purpose: String(row['Ändamål'] || '')
+              });
+              importedCount++;
+            }
+          });
+
+          saveTrips();
+          renderAll();
+          showExportToast(`Importerade ${importedCount} resor!`, 'success');
+        } catch (err) {
+          showExportToast('Kunde inte läsa Excel-filen. Kontrollera formatet.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ==================== MEDDELANDEN & HJÄLPFUNKTIONER ====================
+    function showBoxMessage(boxId, msg, kind = 'info') {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+
+      const styles = {
+        success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300',
+        error: 'bg-red-500/15 border-red-500/40 text-red-700 dark:text-red-300',
+        info: 'bg-slate-500/15 border-slate-500/30 text-slate-700 dark:text-slate-200'
+      };
+
+      box.className = `rounded-xl p-3 text-xs font-semibold border transition-all ${styles[kind] || styles.info}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+
+      clearTimeout(box._hideTimer);
+      box._hideTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3500);
+    }
+
+    function showFormToast(msg, kind = 'info') {
+      showBoxMessage('form-toast-box', msg, kind);
+    }
+
+    function showToast(msg, kind = 'info') {
+      showBoxMessage('toast-box', msg, kind);
+    }
+
+    function showExportToast(msg, kind = 'info') {
+      showBoxMessage('export-toast-box', msg, kind);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
