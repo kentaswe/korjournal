@@ -429,6 +429,21 @@
             </div>
           </div>
 
+          <!-- Automatisk tidtagning för aktiv resa -->
+          <div id="active-trip-banner" class="theme-input bg-slate-100/90 dark:bg-[#161f2e] border border-slate-300 dark:border-[#4b5b76] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="trip-timer-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+              <div class="min-w-0">
+                <p id="trip-timer-status" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Ingen pågående resa</p>
+                <p id="trip-timer-sub" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Tryck på Starta resa längst ner för starttid</p>
+              </div>
+            </div>
+            <button type="button" id="reset-trip-timer-btn" onclick="resetActiveTrip(true)" title="Nollställ pågående resa"
+              class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-[#293548] text-slate-700 dark:text-slate-200 hover:text-red-500 text-xs font-semibold transition-colors cursor-pointer shrink-0">
+              Avbryt
+            </button>
+          </div>
+
           <!-- Datumfält -->
           <div id="edit-date-wrapper">
             <label for="edit-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Datum</label>
@@ -445,21 +460,6 @@
                 </svg>
               </span>
             </div>
-          </div>
-
-          <!-- Automatisk tidtagning för aktiv resa -->
-          <div id="active-trip-banner" class="theme-input bg-slate-100/90 dark:bg-[#161f2e] border border-slate-300 dark:border-[#4b5b76] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span id="trip-timer-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
-              <div class="min-w-0">
-                <p id="trip-timer-status" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Ingen pågående resa</p>
-                <p id="trip-timer-sub" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Tryck på Starta resa längst ner för starttid</p>
-              </div>
-            </div>
-            <button type="button" id="reset-trip-timer-btn" onclick="resetActiveTrip(true)" title="Nollställ pågående resa"
-              class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-[#293548] text-slate-700 dark:text-slate-200 hover:text-red-500 text-xs font-semibold transition-colors cursor-pointer shrink-0">
-              Avbryt
-            </button>
           </div>
 
           <!-- Redigerbara tidsfält (visas endast vid redigering av befintlig resa) -->
@@ -653,7 +653,7 @@
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Månadsöversikt</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Tryck på en stapel för att välja månad</p>
           </div>
-          <select id="chart-year-select" onchange="renderMonthlyOverview()"
+          <select id="chart-year-select" onchange="handleChartYearChange()"
             class="bg-slate-50 dark:bg-[#1b2536] border border-slate-300 dark:border-[#3e4c63] text-slate-900 dark:text-white px-3 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-accent">
           </select>
         </div>
@@ -722,9 +722,15 @@
 
       <!-- Lista över registrerade resor -->
       <section class="space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Registrerade resor</h2>
-          <span id="trip-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 st</span>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 id="trips-list-heading" class="text-sm font-bold text-slate-900 dark:text-white truncate">Registrerade resor</h2>
+            <button type="button" id="reset-month-filter-btn" onclick="resetToCurrentMonth()"
+              class="hidden text-[11px] font-semibold text-accent hover:underline cursor-pointer shrink-0">
+              Aktuell månad
+            </button>
+          </div>
+          <span id="trip-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">0 st</span>
         </div>
 
         <div id="toast-box" class="hidden rounded-xl p-3 text-xs font-semibold border transition-all"></div>
@@ -752,7 +758,7 @@
     let activeTimerInterval = null;
     let editingId = null;
     let pendingDeleteId = null;
-    let selectedChartMonth = null;
+    let selectedChartMonth = getTodayISO().slice(0, 7);
     let currentPickerTargetId = null;
     let currentPickerType = 'place';
 
@@ -761,6 +767,7 @@
 
     // ==================== INITIERING ====================
     window.addEventListener('DOMContentLoaded', () => {
+      selectedChartMonth = getTodayISO().slice(0, 7);
       applySavedAppearance();
       loadData();
       updateVersionLabels();
@@ -840,6 +847,125 @@
         }
       } catch (e) {
         trips = [];
+      }
+
+      // Lägg in exempelresor över olika månader om körjournalen är tom
+      if (trips.length === 0) {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const pad = n => String(n).padStart(2, '0');
+        const prevMonth = (offset) => {
+          const d = new Date(y, now.getMonth() - offset, 1);
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+        };
+
+        const m0 = prevMonth(0);
+        const m1 = prevMonth(1);
+        const m2 = prevMonth(2);
+        const m3 = prevMonth(3);
+
+        trips = [
+          {
+            id: 'demo-1',
+            date: `${m0}-03`,
+            type: 'Tjänst',
+            startTime: '08:15',
+            endTime: '09:05',
+            odoStart: 46120,
+            odoEnd: 46168,
+            distance: 48,
+            startAddr: 'Stockholm',
+            viaAddr: 'Solna',
+            endAddr: 'Kista',
+            purpose: 'Kundmöte & genomgång'
+          },
+          {
+            id: 'demo-2',
+            date: `${m0}-01`,
+            type: 'Privat',
+            startTime: '17:20',
+            endTime: '17:55',
+            odoStart: 46095,
+            odoEnd: 46120,
+            distance: 25,
+            startAddr: '',
+            viaAddr: '',
+            endAddr: '',
+            purpose: 'Privatresa'
+          },
+          {
+            id: 'demo-3',
+            date: `${m1}-22`,
+            type: 'Tjänst',
+            startTime: '07:45',
+            endTime: '09:30',
+            odoStart: 45910,
+            odoEnd: 46095,
+            distance: 185,
+            startAddr: 'Stockholm',
+            viaAddr: 'Enköping',
+            endAddr: 'ABB Västerås',
+            purpose: 'Projektmöte på plats'
+          },
+          {
+            id: 'demo-4',
+            date: `${m1}-11`,
+            type: 'Tjänst',
+            startTime: '13:00',
+            endTime: '14:10',
+            odoStart: 45848,
+            odoEnd: 45910,
+            distance: 62,
+            startAddr: 'Nacka',
+            viaAddr: '',
+            endAddr: 'Södertälje',
+            purpose: 'Leverans & service'
+          },
+          {
+            id: 'demo-5',
+            date: `${m2}-19`,
+            type: 'Privat',
+            startTime: '10:15',
+            endTime: '11:30',
+            odoStart: 45758,
+            odoEnd: 45848,
+            distance: 90,
+            startAddr: '',
+            viaAddr: '',
+            endAddr: '',
+            purpose: 'Privatresa'
+          },
+          {
+            id: 'demo-6',
+            date: `${m2}-08`,
+            type: 'Tjänst',
+            startTime: '08:30',
+            endTime: '10:00',
+            odoStart: 45640,
+            odoEnd: 45758,
+            distance: 118,
+            startAddr: 'Stockholm',
+            viaAddr: 'Arlanda',
+            endAddr: 'Uppsala',
+            purpose: 'Utbildning & kundbesök'
+          },
+          {
+            id: 'demo-7',
+            date: `${m3}-15`,
+            type: 'Tjänst',
+            startTime: '09:00',
+            endTime: '10:15',
+            odoStart: 45566,
+            odoEnd: 45640,
+            distance: 74,
+            startAddr: 'Täby',
+            viaAddr: '',
+            endAddr: 'KTH Campus',
+            purpose: 'Konferens'
+          }
+        ];
+        saveTrips();
       }
 
       try {
@@ -1836,24 +1962,54 @@
       } else {
         tableContainer.innerHTML = `
           <div class="divide-y divide-slate-100 dark:divide-[#334155]">
-            ${activeMonths.map(m => `
+            ${activeMonths.map(m => {
+              const isSelected = selectedChartMonth === m.monthKey;
+              return `
               <div onclick="selectChartMonth('${m.monthKey}')"
-                class="py-2 px-1.5 flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-[#1b2536] rounded-lg cursor-pointer transition-colors">
-                <span class="font-semibold text-slate-800 dark:text-slate-200">${MONTH_NAMES_FULL[m.monthIndex]}</span>
+                class="py-2 px-2 flex items-center justify-between text-xs rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-accent-soft ring-1 ring-accent/40' : 'hover:bg-slate-50 dark:hover:bg-[#1b2536]'}">
+                <span class="font-semibold ${isSelected ? 'text-accent font-bold' : 'text-slate-800 dark:text-slate-200'}">${MONTH_NAMES_FULL[m.monthIndex]}</span>
                 <div class="flex items-center gap-3">
                   <span class="text-accent font-semibold">${m.work} km tjänst</span>
                   <span class="text-amber-500 font-semibold">${m.priv} km privat</span>
                   <span class="font-bold text-slate-900 dark:text-white w-16 text-right">${m.total} km</span>
                 </div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         `;
       }
     }
 
+    function handleChartYearChange() {
+      const yearSelect = document.getElementById('chart-year-select');
+      const selectedYear = yearSelect ? yearSelect.value : new Date().getFullYear().toString();
+      const currentMonthKey = getTodayISO().slice(0, 7);
+      if (currentMonthKey.startsWith(selectedYear)) {
+        selectedChartMonth = currentMonthKey;
+      } else {
+        const monthsInYear = trips
+          .filter(t => t.date && t.date.startsWith(selectedYear))
+          .map(t => t.date.slice(0, 7))
+          .sort((a, b) => b.localeCompare(a));
+        selectedChartMonth = monthsInYear[0] || `${selectedYear}-01`;
+      }
+      renderMonthlyOverview();
+      renderTripsList();
+    }
+
+    function resetToCurrentMonth() {
+      selectedChartMonth = getTodayISO().slice(0, 7);
+      const yearSelect = document.getElementById('chart-year-select');
+      if (yearSelect) {
+        yearSelect.value = selectedChartMonth.slice(0, 4);
+      }
+      renderMonthlyOverview();
+      renderTripsList();
+    }
+
     function selectChartMonth(monthKey) {
-      selectedChartMonth = selectedChartMonth === monthKey ? null : monthKey;
+      selectedChartMonth = monthKey;
       const scopeEl = document.getElementById('export-scope');
       const monthEl = document.getElementById('export-month');
       if (selectedChartMonth && scopeEl && monthEl) {
@@ -1862,24 +2018,43 @@
         toggleMonthPicker();
       }
       renderMonthlyOverview();
+      renderTripsList();
     }
 
     function renderTripsList() {
       const listEl = document.getElementById('trips-list');
       const countEl = document.getElementById('trip-count');
+      const headingEl = document.getElementById('trips-list-heading');
+      const resetBtn = document.getElementById('reset-month-filter-btn');
       if (!listEl || !countEl) return;
 
-      const sorted = [...trips].sort((a, b) => {
-        if (b.date !== a.date) return b.date.localeCompare(a.date);
-        return (b.odoEnd || 0) - (a.odoEnd || 0);
-      });
+      const currentMonthKey = getTodayISO().slice(0, 7);
+      const activeMonth = selectedChartMonth || currentMonthKey;
+
+      if (headingEl && activeMonth.length === 7) {
+        const mIdx = parseInt(activeMonth.slice(5, 7), 10) - 1;
+        const yStr = activeMonth.slice(0, 4);
+        const monthName = MONTH_NAMES_FULL[mIdx] || activeMonth;
+        headingEl.textContent = `Resor – ${monthName} ${yStr}`;
+      }
+
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', activeMonth === currentMonthKey);
+      }
+
+      const sorted = trips
+        .filter(t => t.date && t.date.startsWith(activeMonth))
+        .sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return (b.odoEnd || 0) - (a.odoEnd || 0);
+        });
 
       countEl.textContent = `${sorted.length} st`;
 
       if (sorted.length === 0) {
         listEl.innerHTML = `
           <div class="theme-card bg-white dark:bg-[#232f42] rounded-2xl p-6 border border-slate-200 dark:border-[#334155] text-center">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Inga resor registrerade ännu.</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Inga resor registrerade för vald månad.</p>
           </div>
         `;
         return;
